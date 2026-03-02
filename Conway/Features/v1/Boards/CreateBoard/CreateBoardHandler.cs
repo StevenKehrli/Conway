@@ -1,4 +1,5 @@
 using Conway.Repositories;
+using Conway.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Conway.Features.v1.Boards;
@@ -20,6 +21,38 @@ public static partial class CreateBoard
         [FromBody] CreateBoardRequest request,
         CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        // validate the pattern by decoding it — throws FormatException if invalid
+        RleCodec.Decode(
+            width: request.Width,
+            height: request.Height,
+            pattern: request.Pattern);
+
+        var requestEntity = new BoardEntity
+        {
+            Id = 0,
+            Width = request.Width,
+            Height = request.Height,
+            Pattern = request.Pattern,
+            Name = request.Name,
+            Origin = request.Origin,
+            Comments = request.Comments,
+        };
+
+        var responseEntity = await repository.CreateAsync(requestEntity, cancellationToken);
+
+        var response = new BoardResponse
+        {
+            Id = responseEntity.Id,
+            Width = responseEntity.Width,
+            Height = responseEntity.Height,
+            Pattern = responseEntity.Pattern,
+            Name = responseEntity.Name,
+            Origin = responseEntity.Origin,
+            Comments = responseEntity.Comments,
+            StepCount = null,
+            Outcome = null,
+        };
+
+        return Results.Created($"/v1/boards/{responseEntity.Id}", response);
     }
 }
