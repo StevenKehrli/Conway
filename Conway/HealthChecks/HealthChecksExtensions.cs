@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Prometheus;
 
 namespace Conway.HealthChecks;
 
@@ -17,7 +18,8 @@ public static class HealthChecksExtensions
     {
         services
             .AddHealthChecks()
-            .AddCheck<SqliteHealthCheck>(nameof(SqliteHealthCheck));
+            .AddCheck<SqliteHealthCheck>(nameof(SqliteHealthCheck))
+            .ForwardToPrometheus();
 
         return services;
     }

@@ -1,11 +1,15 @@
 using Conway.ExceptionHandlers;
 using Conway.Features.v1.Boards;
 using Conway.HealthChecks;
+using Conway.Observability;
 using Conway.Repositories;
 using Conway.Swagger;
 
 // creates a WebApplicationBuilder, which wires up configuration, logging, and the DI container
 var builder = WebApplication.CreateBuilder(args);
+
+// register observability services (Prometheus, OpenTelemetry)
+builder.AddConwayObservability();
 
 // register exception handlers — order matters: specific handlers first, catch-all last
 builder.Services.AddExceptionHandler<ArgumentOutOfRangeExceptionHandler>();
@@ -23,6 +27,9 @@ builder.Services.AddConwayHealthChecks();
 
 // finalizes the builder and produces a runnable WebApplication instance
 var app = builder.Build();
+
+// enable observability middleware (Prometheus /metrics)
+app.UseConwayObservability();
 
 // enable exception handling middleware
 app.UseExceptionHandler(new ExceptionHandlerOptions
