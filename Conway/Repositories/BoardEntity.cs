@@ -12,7 +12,7 @@ public record BoardEntity
     /// The unique identifier of the board.
     /// </summary>
     [PrimaryKey, Identity]
-    public int Id { get; init; }
+    public required int Id { get; init; }
 
     /// <summary>
     /// The width of the board in cells.
