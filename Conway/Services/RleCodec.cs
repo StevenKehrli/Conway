@@ -223,6 +223,12 @@ internal static class RleCodec
             pendingLines++;
         }
 
+        if (sb.Length > 0)
+        {
+            if (pendingLines > 1) sb.Append(pendingLines);
+            if (pendingLines > 0) sb.Append('$');
+        }
+
         return sb.Length > 0 ? sb.Append('!').ToString() : null;
     }
 }

@@ -1,4 +1,5 @@
 using Conway.Repositories;
+using Conway.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Conway.Features.v1.Boards;
@@ -20,6 +21,35 @@ public static partial class GetBoardFinal
         [FromServices] IBoardRepository repository,
         CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        var entity = await repository.GetAsync(id, cancellationToken);
+
+        if (entity is null)
+        {
+            return Results.NotFound();
+        }
+
+        var generation = RleCodec.Decode(
+            width: entity.Width,
+            height: entity.Height,
+            pattern: entity.Pattern);
+
+        var result = GenerationStepper.Run(
+            generation: generation,
+            maxSteps: BoardConstants.MaxSteps);
+
+        var response = new BoardResponse
+        {
+            Id = entity.Id,
+            Width = entity.Width,
+            Height = entity.Height,
+            Pattern = RleCodec.Encode(result.FinalGeneration),
+            Name = entity.Name,
+            Origin = entity.Origin,
+            Comments = entity.Comments,
+            StepCount = result.StepCount,
+            Outcome = result.Outcome,
+        };
+
+        return Results.Ok(response);
     }
 }

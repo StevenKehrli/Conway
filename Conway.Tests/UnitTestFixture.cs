@@ -1,4 +1,5 @@
 using Conway.Repositories;
+using Conway.Services;
 using LinqToDB;
 using LinqToDB.Data;
 
@@ -30,6 +31,30 @@ public class UnitTestFixture : IAsyncLifetime
 
         _connection = new DataConnection(dataOptions);
         BoardRepository = new SqliteBoardRepository(connectionString);
+    }
+
+    /// <summary>
+    /// Creates and persists a board with the given dimensions and optional live cells.
+    /// </summary>
+    internal async Task<BoardEntity> SaveBoardAsync(
+        int width,
+        int height,
+        Cell[]? liveCells = null)
+    {
+        var generation = new Generation(
+            width: width,
+            height: height,
+            liveCells: liveCells);
+
+        return await BoardRepository.CreateAsync(
+            new BoardEntity
+            {
+                Id = 0,
+                Width = width,
+                Height = height,
+                Pattern = RleCodec.Encode(generation),
+            },
+            CancellationToken.None);
     }
 
     /// <inheritdoc/>

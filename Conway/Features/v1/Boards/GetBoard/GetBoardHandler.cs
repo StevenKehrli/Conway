@@ -1,4 +1,5 @@
 using Conway.Repositories;
+using Conway.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Conway.Features.v1.Boards;
@@ -22,6 +23,60 @@ public static partial class GetBoard
         [FromServices] IBoardRepository repository,
         CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        var entity = await repository.GetAsync(id, cancellationToken);
+
+        if (entity is null)
+        {
+            return Results.NotFound();
+        }
+
+        // if no steps requested (or zero), return the board as stored
+        if (steps is null or 0)
+        {
+            var response = new BoardResponse
+            {
+                Id = entity.Id,
+                Width = entity.Width,
+                Height = entity.Height,
+                Pattern = entity.Pattern,
+                Name = entity.Name,
+                Origin = entity.Origin,
+                Comments = entity.Comments,
+                StepCount = null,
+                Outcome = null,
+            };
+
+            return Results.Ok(response);
+        }
+
+        // negative steps are not allowed
+        ArgumentOutOfRangeException.ThrowIfNegative(steps.Value, nameof(steps));
+
+        // cap the requested steps at the maximum
+        var maxSteps = Math.Min(steps.Value, BoardConstants.MaxSteps);
+
+        var generation = RleCodec.Decode(
+            width: entity.Width,
+            height: entity.Height,
+            pattern: entity.Pattern);
+
+        var result = GenerationStepper.Run(
+            generation: generation,
+            maxSteps: maxSteps);
+
+        var steppedResponse = new BoardResponse
+        {
+            Id = entity.Id,
+            Width = entity.Width,
+            Height = entity.Height,
+            Pattern = RleCodec.Encode(result.FinalGeneration),
+            Name = entity.Name,
+            Origin = entity.Origin,
+            Comments = entity.Comments,
+            StepCount = result.StepCount,
+            Outcome = result.Outcome,
+        };
+
+        return Results.Ok(steppedResponse);
     }
 }
