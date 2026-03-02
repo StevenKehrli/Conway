@@ -19,6 +19,7 @@ public static partial class GetBoardFinal
                 HandleAsync)
             .Produces<BoardResponse>(StatusCodes.Status200OK)
             .Produces<ProblemDetails>(StatusCodes.Status404NotFound)
+            .Produces<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)
             .Produces<ProblemDetails>(StatusCodes.Status500InternalServerError)
             .WithName(nameof(GetBoardFinal))
             .WithDescription("Gets a board advanced to its final state")

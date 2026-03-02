@@ -1,6 +1,7 @@
 using Conway.ExceptionHandlers;
 using Conway.Features.v1.Boards;
 using Conway.Repositories;
+using Conway.Swagger;
 
 // creates a WebApplicationBuilder, which wires up configuration, logging, and the DI container
 var builder = WebApplication.CreateBuilder(args);
@@ -13,11 +14,21 @@ builder.Services.AddExceptionHandler<UnhandledExceptionHandler>();
 // register the SQLite board repository and create the Boards table if it does not exist
 builder.Services.AddSqliteBoardRepository(builder.Configuration);
 
+// register Swagger/OpenAPI services
+builder.Services.AddSwaggerToServices();
+
 // finalizes the builder and produces a runnable WebApplication instance
 var app = builder.Build();
 
 // enable exception handling middleware
-app.UseExceptionHandler();
+app.UseExceptionHandler(new ExceptionHandlerOptions
+{
+    ExceptionHandler = _ => Task.CompletedTask,
+    AllowStatusCode404Response = true,
+});
+
+// enable Swagger UI
+app.AddSwaggerToWebApplication();
 
 // map all board-related endpoints
 app.MapBoards();

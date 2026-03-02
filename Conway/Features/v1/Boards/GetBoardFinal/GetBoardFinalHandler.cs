@@ -15,7 +15,7 @@ public static partial class GetBoardFinal
     /// <param name="id">The ID of the board.</param>
     /// <param name="repository">The board repository.</param>
     /// <param name="cancellationToken">Cancellation token for async operations.</param>
-    /// <returns>HTTP 200 OK with the board in the response body, or 404 if not found.</returns>
+    /// <returns>HTTP 200 OK with the board in the response body, 404 if not found, or 422 if the board did not converge.</returns>
     public static async Task<IResult> HandleAsync(
         [FromRoute] int id,
         [FromServices] IBoardRepository repository,
@@ -36,6 +36,14 @@ public static partial class GetBoardFinal
         var result = GenerationStepper.Run(
             generation: generation,
             maxSteps: BoardConstants.MaxSteps);
+
+        if (result.Outcome is null)
+        {
+            return Results.Problem(
+                statusCode: StatusCodes.Status422UnprocessableEntity,
+                title: "Unprocessable Entity",
+                detail: $"The board did not converge after {BoardConstants.MaxSteps} steps.");
+        }
 
         var response = new BoardResponse
         {
