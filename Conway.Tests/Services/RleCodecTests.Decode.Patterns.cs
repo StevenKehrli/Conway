@@ -8,14 +8,10 @@ public partial class RleCodecTests
     [Fact]
     public void RleCodec_Decode_NullPattern()
     {
-        var model = new RleModel
-        {
-            Width   = 3,
-            Height  = 3,
-            Pattern = null,
-        };
-
-        var generation = RleCodec.Decode(model);
+        var generation = RleCodec.Decode(
+            width:   3,
+            height:  3,
+            pattern: null);
 
         var result = GenerationHelper.GetLiveCells(generation);
 
@@ -28,14 +24,10 @@ public partial class RleCodecTests
         // https://conwaylife.com/patterns/beacon.rle
         // x = 4, y = 4, rule = B3/S23
         // 2o2b$o3b$3bo$2b2o!
-        var model = new RleModel
-        {
-            Width   = 4,
-            Height  = 4,
-            Pattern = "2o2b$o3b$3bo$2b2o!",
-        };
-
-        var generation = RleCodec.Decode(model);
+        var generation = RleCodec.Decode(
+            width:   4,
+            height:  4,
+            pattern: "2o2b$o3b$3bo$2b2o!");
 
         var result = GenerationHelper.GetLiveCells(generation);
 
@@ -48,14 +40,10 @@ public partial class RleCodecTests
         // https://conwaylife.com/patterns/beehive.rle
         // x = 4, y = 3, rule = B3/S23
         // b2ob$o2bo$b2o!
-        var model = new RleModel
-        {
-            Width   = 4,
-            Height  = 3,
-            Pattern = "b2ob$o2bo$b2o!",
-        };
-
-        var generation = RleCodec.Decode(model);
+        var generation = RleCodec.Decode(
+            width:   4,
+            height:  3,
+            pattern: "b2ob$o2bo$b2o!");
 
         var result = GenerationHelper.GetLiveCells(generation);
 
@@ -68,14 +56,10 @@ public partial class RleCodecTests
         // https://conwaylife.com/patterns/blinker.rle
         // x = 3, y = 1, rule = B3/S23
         // 3o!
-        var model = new RleModel
-        {
-            Width   = 3,
-            Height  = 1,
-            Pattern = "3o!",
-        };
-
-        var generation = RleCodec.Decode(model);
+        var generation = RleCodec.Decode(
+            width:   3,
+            height:  1,
+            pattern: "3o!");
 
         var result = GenerationHelper.GetLiveCells(generation);
 
@@ -88,14 +72,10 @@ public partial class RleCodecTests
         // https://conwaylife.com/patterns/block.rle
         // x = 2, y = 2, rule = B3/S23
         // 2o$2o!
-        var model = new RleModel
-        {
-            Width   = 2,
-            Height  = 2,
-            Pattern = "2o$2o!",
-        };
-
-        var generation = RleCodec.Decode(model);
+        var generation = RleCodec.Decode(
+            width:   2,
+            height:  2,
+            pattern: "2o$2o!");
 
         var result = GenerationHelper.GetLiveCells(generation);
 
@@ -108,14 +88,10 @@ public partial class RleCodecTests
         // https://conwaylife.com/patterns/boat.rle
         // x = 3, y = 3, rule = B3/S23
         // 2ob$obo$bo!
-        var model = new RleModel
-        {
-            Width   = 3,
-            Height  = 3,
-            Pattern = "2ob$obo$bo!",
-        };
-
-        var generation = RleCodec.Decode(model);
+        var generation = RleCodec.Decode(
+            width:   3,
+            height:  3,
+            pattern: "2ob$obo$bo!");
 
         var result = GenerationHelper.GetLiveCells(generation);
 
@@ -128,14 +104,10 @@ public partial class RleCodecTests
         // https://conwaylife.com/patterns/glider.rle
         // x = 3, y = 3, rule = B3/S23
         // bob$2bo$3o!
-        var model = new RleModel
-        {
-            Width   = 3,
-            Height  = 3,
-            Pattern = "bob$2bo$3o!",
-        };
-
-        var generation = RleCodec.Decode(model);
+        var generation = RleCodec.Decode(
+            width:   3,
+            height:  3,
+            pattern: "bob$2bo$3o!");
 
         var result = GenerationHelper.GetLiveCells(generation);
 
@@ -148,14 +120,10 @@ public partial class RleCodecTests
         // https://conwaylife.com/patterns/hwss.rle
         // x = 7, y = 5, rule = B3/S23
         // 3b2o2b$bo4bo$o6b$o5bo$6o!
-        var model = new RleModel
-        {
-            Width   = 7,
-            Height  = 5,
-            Pattern = "3b2o2b$bo4bo$o6b$o5bo$6o!",
-        };
-
-        var generation = RleCodec.Decode(model);
+        var generation = RleCodec.Decode(
+            width:   7,
+            height:  5,
+            pattern: "3b2o2b$bo4bo$o6b$o5bo$6o!");
 
         var result = GenerationHelper.GetLiveCells(generation);
 
@@ -168,14 +136,10 @@ public partial class RleCodecTests
         // https://conwaylife.com/patterns/lwss.rle
         // x = 5, y = 4, rule = B3/S23
         // bo2bo$o4b$o3bo$4o!
-        var model = new RleModel
-        {
-            Width   = 5,
-            Height  = 4,
-            Pattern = "bo2bo$o4b$o3bo$4o!",
-        };
-
-        var generation = RleCodec.Decode(model);
+        var generation = RleCodec.Decode(
+            width:   5,
+            height:  4,
+            pattern: "bo2bo$o4b$o3bo$4o!");
 
         var result = GenerationHelper.GetLiveCells(generation);
 
@@ -188,14 +152,10 @@ public partial class RleCodecTests
         // https://conwaylife.com/patterns/loaf.rle
         // x = 4, y = 4, rule = B3/S23
         // b2ob$o2bo$bobo$2bo!
-        var model = new RleModel
-        {
-            Width   = 4,
-            Height  = 4,
-            Pattern = "b2ob$o2bo$bobo$2bo!",
-        };
-
-        var generation = RleCodec.Decode(model);
+        var generation = RleCodec.Decode(
+            width:   4,
+            height:  4,
+            pattern: "b2ob$o2bo$bobo$2bo!");
 
         var result = GenerationHelper.GetLiveCells(generation);
 
@@ -208,14 +168,10 @@ public partial class RleCodecTests
         // https://conwaylife.com/patterns/mwss.rle
         // x = 6, y = 5, rule = B3/S23
         // 3bo2b$bo3bo$o5b$o4bo$5o!
-        var model = new RleModel
-        {
-            Width   = 6,
-            Height  = 5,
-            Pattern = "3bo2b$bo3bo$o5b$o4bo$5o!",
-        };
-
-        var generation = RleCodec.Decode(model);
+        var generation = RleCodec.Decode(
+            width:   6,
+            height:  5,
+            pattern: "3bo2b$bo3bo$o5b$o4bo$5o!");
 
         var result = GenerationHelper.GetLiveCells(generation);
 
@@ -228,14 +184,10 @@ public partial class RleCodecTests
         // https://conwaylife.com/patterns/pentadecathlon.rle
         // x = 10, y = 3, rule = B3/S23
         // 2bo4bo2b$2ob4ob2o$2bo4bo!
-        var model = new RleModel
-        {
-            Width   = 10,
-            Height  = 3,
-            Pattern = "2bo4bo2b$2ob4ob2o$2bo4bo!",
-        };
-
-        var generation = RleCodec.Decode(model);
+        var generation = RleCodec.Decode(
+            width:   10,
+            height:  3,
+            pattern: "2bo4bo2b$2ob4ob2o$2bo4bo!");
 
         var result = GenerationHelper.GetLiveCells(generation);
 
@@ -248,14 +200,10 @@ public partial class RleCodecTests
         // https://conwaylife.com/patterns/pulsar.rle
         // x = 13, y = 13, rule = B3/S23
         // 2b3o3b3o2b2$o4bobo4bo$o4bobo4bo$o4bobo4bo$2b3o3b3o2b2$2b3o3b3o2b$o4bobo4bo$o4bobo4bo$o4bobo4bo2$2b3o3b3o!
-        var model = new RleModel
-        {
-            Width   = 13,
-            Height  = 13,
-            Pattern = "2b3o3b3o2b2$o4bobo4bo$o4bobo4bo$o4bobo4bo$2b3o3b3o2b2$2b3o3b3o2b$o4bobo4bo$o4bobo4bo$o4bobo4bo2$2b3o3b3o!",
-        };
-
-        var generation = RleCodec.Decode(model);
+        var generation = RleCodec.Decode(
+            width:   13,
+            height:  13,
+            pattern: "2b3o3b3o2b2$o4bobo4bo$o4bobo4bo$o4bobo4bo$2b3o3b3o2b2$2b3o3b3o2b$o4bobo4bo$o4bobo4bo$o4bobo4bo2$2b3o3b3o!");
 
         var result = GenerationHelper.GetLiveCells(generation);
 
@@ -268,14 +216,10 @@ public partial class RleCodecTests
         // https://conwaylife.com/patterns/toad.rle
         // x = 4, y = 2, rule = B3/S23
         // b3o$3o!
-        var model = new RleModel
-        {
-            Width   = 4,
-            Height  = 2,
-            Pattern = "b3o$3o!",
-        };
-
-        var generation = RleCodec.Decode(model);
+        var generation = RleCodec.Decode(
+            width:   4,
+            height:  2,
+            pattern: "b3o$3o!");
 
         var result = GenerationHelper.GetLiveCells(generation);
 
@@ -288,14 +232,10 @@ public partial class RleCodecTests
         // https://conwaylife.com/patterns/tub.rle
         // x = 3, y = 3, rule = B3/S23
         // bob$obo$bo!
-        var model = new RleModel
-        {
-            Width   = 3,
-            Height  = 3,
-            Pattern = "bob$obo$bo!",
-        };
-
-        var generation = RleCodec.Decode(model);
+        var generation = RleCodec.Decode(
+            width:   3,
+            height:  3,
+            pattern: "bob$obo$bo!");
 
         var result = GenerationHelper.GetLiveCells(generation);
 

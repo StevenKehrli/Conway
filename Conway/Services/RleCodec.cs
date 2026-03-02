@@ -13,24 +13,24 @@ namespace Conway.Services;
 internal static class RleCodec
 {
     /// <summary>
-    /// Decodes an <see cref="RleModel"/> into a <see cref="Generation"/>.
+    /// Decodes an RLE pattern string into a <see cref="Generation"/>.
     /// </summary>
-    /// <param name="model">The <see cref="RleModel"/> to decode.</param>
-    /// <returns>The <see cref="Generation"/> represented by the model.</returns>
+    /// <param name="width">The width of the board in cells.</param>
+    /// <param name="height">The height of the board in cells.</param>
+    /// <param name="pattern">The RLE pattern string, or null if the board has no live cells.</param>
+    /// <returns>The <see cref="Generation"/> represented by the pattern.</returns>
     /// <exception cref="ArgumentException">The pattern did not conform to the RLE format.</exception>
     public static Generation Decode(
-        RleModel model)
+        int     width,
+        int     height,
+        string? pattern)
     {
-        var width  = model.Width;
-        var height = model.Height;
-
         // a null pattern means no live cells
-        if (model.Pattern is null)
+        if (pattern is null)
         {
             return new Generation(width: width, height: height);
         }
 
-        var pattern  = model.Pattern;
         var liveCells = new List<Cell>();
 
         // runCount accumulates digit characters into a numeric run length;
@@ -126,14 +126,11 @@ internal static class RleCodec
     }
 
     /// <summary>
-    /// Encodes a <see cref="Generation"/> as an <see cref="RleModel"/>.
+    /// Encodes a <see cref="Generation"/> as an RLE pattern string.
     /// </summary>
     /// <param name="generation">The generation to encode.</param>
-    /// <returns>
-    /// An <see cref="RleModel"/> with <see cref="RleModel.Pattern"/> set to the encoded pattern string,
-    /// or null if the board has no live cells.
-    /// </returns>
-    public static RleModel Encode(
+    /// <returns>The encoded RLE pattern string, or null if the board has no live cells.</returns>
+    public static string? Encode(
         Generation generation)
     {
         var sb = new StringBuilder();
@@ -226,11 +223,6 @@ internal static class RleCodec
             pendingLines++;
         }
 
-        return new RleModel
-        {
-            Width   = width,
-            Height  = height,
-            Pattern = sb.Length > 0 ? sb.Append('!').ToString() : null,
-        };
+        return sb.Length > 0 ? sb.Append('!').ToString() : null;
     }
 }

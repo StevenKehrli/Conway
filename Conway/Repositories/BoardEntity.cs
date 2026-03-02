@@ -31,4 +31,22 @@ public record BoardEntity
     /// </summary>
     [Column]
     public required string? Pattern { get; init; }
+
+    /// <summary>
+    /// The name of the pattern (#N), or null if not specified.
+    /// </summary>
+    [Column]
+    public string? Name { get; init; }
+
+    /// <summary>
+    /// The origin of the pattern (#O), or null if not specified.
+    /// </summary>
+    [Column]
+    public string? Origin { get; init; }
+
+    /// <summary>
+    /// Comments about the pattern (#C), or null if not specified.
+    /// </summary>
+    [Column]
+    public string? Comments { get; init; }
 }
