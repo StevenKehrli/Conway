@@ -10,4 +10,8 @@
     <AnalysisLevel>latest</AnalysisLevel>
   </PropertyGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Conway.Tests" />
+  </ItemGroup>
+
 </Project>
