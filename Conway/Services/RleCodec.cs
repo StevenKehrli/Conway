@@ -19,7 +19,7 @@ internal static class RleCodec
     /// <param name="height">The height of the board in cells.</param>
     /// <param name="pattern">The RLE pattern string, or null if the board has no live cells.</param>
     /// <returns>The <see cref="Generation"/> represented by the pattern.</returns>
-    /// <exception cref="ArgumentException">The pattern did not conform to the RLE format.</exception>
+    /// <exception cref="FormatException">The pattern did not conform to the RLE format.</exception>
     public static Generation Decode(
         int     width,
         int     height,
@@ -64,7 +64,7 @@ internal static class RleCodec
 
                 if (currentY >= height)
                 {
-                    throw new ArgumentException($"Expected end of pattern tag '!' at position {position}.");
+                    throw new FormatException($"Expected end of pattern tag '!' at position {position}.");
                 }
 
                 continue;
@@ -85,7 +85,7 @@ internal static class RleCodec
 
                 if ((currentX + repeatCount) > width)
                 {
-                    throw new ArgumentException($"Current line exceeded width {width} at position {position}.");
+                    throw new FormatException($"Current line exceeded width {width} at position {position}.");
                 }
 
                 // dead cells ('b') just advance the position — only alive cells are recorded
@@ -104,19 +104,19 @@ internal static class RleCodec
                 continue;
             }
 
-            throw new ArgumentException($"Unexpected tag '{currentTag}' at position {position}.");
+            throw new FormatException($"Unexpected tag '{currentTag}' at position {position}.");
         }
 
         // currentX should be 0 and position should not have overrun the pattern —
         // both conditions are true only if the end-of-pattern marker '!' was found
         if (currentX != 0 || position > pattern.Length)
         {
-            throw new ArgumentException("Unexpected end of pattern.");
+            throw new FormatException("Unexpected end of pattern.");
         }
 
         if (currentY != height)
         {
-            throw new ArgumentException($"Pattern height is {currentY} but expected {height}.");
+            throw new FormatException($"Pattern height is {currentY} but expected {height}.");
         }
 
         return new Generation(
