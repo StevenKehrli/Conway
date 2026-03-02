@@ -1,5 +1,6 @@
 using Conway.ExceptionHandlers;
 using Conway.Features.v1.Boards;
+using Conway.HealthChecks;
 using Conway.Repositories;
 using Conway.Swagger;
 
@@ -17,6 +18,9 @@ builder.Services.AddSqliteBoardRepository(builder.Configuration);
 // register Swagger/OpenAPI services
 builder.Services.AddSwaggerToServices();
 
+// register health check services
+builder.Services.AddConwayHealthChecks();
+
 // finalizes the builder and produces a runnable WebApplication instance
 var app = builder.Build();
 
@@ -32,6 +36,9 @@ app.AddSwaggerToWebApplication();
 
 // map all board-related endpoints
 app.MapBoards();
+
+// map health check endpoint
+app.MapConwayHealthChecks();
 
 // starts the web server and blocks until the application shuts down
 app.Run();

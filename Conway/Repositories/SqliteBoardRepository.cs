@@ -40,4 +40,15 @@ internal class SqliteBoardRepository(
             .Where(b => b.Id == id)
             .FirstOrDefaultAsync(cancellationToken);
     }
+
+    /// <inheritdoc/>
+    public async Task<int> CountAsync(
+        CancellationToken cancellationToken = default)
+    {
+        using var db = new DataConnection(_dataOptions);
+
+        return await db
+            .GetTable<BoardEntity>()
+            .CountAsync(cancellationToken);
+    }
 }

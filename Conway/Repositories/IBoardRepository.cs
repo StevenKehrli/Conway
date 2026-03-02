@@ -24,4 +24,12 @@ public interface IBoardRepository
     Task<BoardEntity?> GetAsync(
         int id,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Returns the total number of boards in the repository.
+    /// </summary>
+    /// <param name="cancellationToken">A token to cancel the operation.</param>
+    /// <returns>The total number of boards.</returns>
+    Task<int> CountAsync(
+        CancellationToken cancellationToken = default);
 }
