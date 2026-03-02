@@ -24,10 +24,10 @@ public partial class GenerationTests
         // (3,0)↔(3,3) adjacent via vertical wrap
         Cell[] seedCells =
         [
-            new Cell(X: 0, Y: 0),
-            new Cell(X: 3, Y: 0),
-            new Cell(X: 0, Y: 3),
-            new Cell(X: 3, Y: 3),
+            new Cell { X = 0, Y = 0 },
+            new Cell { X = 3, Y = 0 },
+            new Cell { X = 0, Y = 3 },
+            new Cell { X = 3, Y = 3 },
         ];
 
         var generation = new Generation(
@@ -35,7 +35,7 @@ public partial class GenerationTests
             height: 4,
             liveCells: seedCells);
 
-        var result = GetLiveCells(generation);
+        var result = GenerationHelper.GetLiveCells(generation);
 
         Snapshot.Match(result);
     }
@@ -56,12 +56,12 @@ public partial class GenerationTests
         // (0,0)↔(5,5) missing inner corners, adjacent via corner wrap
         Cell[] seedCells =
         [
-            new Cell(X: 1, Y: 0),
-            new Cell(X: 0, Y: 1),
-            new Cell(X: 1, Y: 1),
-            new Cell(X: 4, Y: 4),
-            new Cell(X: 5, Y: 4),
-            new Cell(X: 4, Y: 5),
+            new Cell { X = 1, Y = 0 },
+            new Cell { X = 0, Y = 1 },
+            new Cell { X = 1, Y = 1 },
+            new Cell { X = 4, Y = 4 },
+            new Cell { X = 5, Y = 4 },
+            new Cell { X = 4, Y = 5 },
         ];
 
         var generation = new Generation(
@@ -69,7 +69,7 @@ public partial class GenerationTests
             height: 6,
             liveCells: seedCells);
 
-        var result = GetLiveCells(generation);
+        var result = GenerationHelper.GetLiveCells(generation);
 
         Snapshot.Match(result);
     }
@@ -92,12 +92,12 @@ public partial class GenerationTests
         // (0,0)↔(5,5) missing inner corners, adjacent via corner wrap
         Cell[] seedCells =
         [
-            new Cell(X: 1, Y: 0),
-            new Cell(X: 0, Y: 1),
-            new Cell(X: 1, Y: 1),
-            new Cell(X: 4, Y: 4),
-            new Cell(X: 5, Y: 4),
-            new Cell(X: 4, Y: 5),
+            new Cell { X = 1, Y = 0 },
+            new Cell { X = 0, Y = 1 },
+            new Cell { X = 1, Y = 1 },
+            new Cell { X = 4, Y = 4 },
+            new Cell { X = 5, Y = 4 },
+            new Cell { X = 4, Y = 5 },
         ];
 
         var generation = new Generation(
@@ -107,7 +107,7 @@ public partial class GenerationTests
 
         var next = generation.Step(stepCount: stepCount);
 
-        var result = GetLiveCells(next);
+        var result = GenerationHelper.GetLiveCells(next);
 
         Snapshot.Match(result, SnapshotNameExtension.Create(stepCount.ToString("D2")));
     }
@@ -125,11 +125,11 @@ public partial class GenerationTests
         // . . . . .
         Cell[] seedCells =
         [
-            new Cell(X: 1, Y: 0),
-            new Cell(X: 2, Y: 1),
-            new Cell(X: 0, Y: 2),
-            new Cell(X: 1, Y: 2),
-            new Cell(X: 2, Y: 2),
+            new Cell { X = 1, Y = 0 },
+            new Cell { X = 2, Y = 1 },
+            new Cell { X = 0, Y = 2 },
+            new Cell { X = 1, Y = 2 },
+            new Cell { X = 2, Y = 2 },
         ];
 
         var generation = new Generation(
@@ -137,7 +137,7 @@ public partial class GenerationTests
             height: 5,
             liveCells: seedCells);
 
-        var result = GetLiveCells(generation);
+        var result = GenerationHelper.GetLiveCells(generation);
 
         Snapshot.Match(result);
     }
@@ -161,11 +161,11 @@ public partial class GenerationTests
         // . . . . .         X . . . .
         Cell[] seedCells =
         [
-            new Cell(X: 1, Y: 0),
-            new Cell(X: 2, Y: 1),
-            new Cell(X: 0, Y: 2),
-            new Cell(X: 1, Y: 2),
-            new Cell(X: 2, Y: 2),
+            new Cell { X = 1, Y = 0 },
+            new Cell { X = 2, Y = 1 },
+            new Cell { X = 0, Y = 2 },
+            new Cell { X = 1, Y = 2 },
+            new Cell { X = 2, Y = 2 },
         ];
 
         var generation = new Generation(
@@ -175,7 +175,7 @@ public partial class GenerationTests
 
         var next = generation.Step(stepCount: stepCount);
 
-        var result = GetLiveCells(next);
+        var result = GenerationHelper.GetLiveCells(next);
 
         Snapshot.Match(result, SnapshotNameExtension.Create(stepCount.ToString("D2")));
     }
@@ -199,10 +199,10 @@ public partial class GenerationTests
         // (3,0)↔(3,3) adjacent via vertical wrap
         Cell[] seedCells =
         [
-            new Cell(X: 0, Y: 0),
-            new Cell(X: 3, Y: 0),
-            new Cell(X: 0, Y: 3),
-            new Cell(X: 3, Y: 3),
+            new Cell { X = 0, Y = 0 },
+            new Cell { X = 3, Y = 0 },
+            new Cell { X = 0, Y = 3 },
+            new Cell { X = 3, Y = 3 },
         ];
 
         var generation = new Generation(
@@ -212,7 +212,7 @@ public partial class GenerationTests
 
         var next = generation.Step(stepCount: stepCount);
 
-        var result = GetLiveCells(next);
+        var result = GenerationHelper.GetLiveCells(next);
 
         Snapshot.Match(result, SnapshotNameExtension.Create(stepCount.ToString("D2")));
     }

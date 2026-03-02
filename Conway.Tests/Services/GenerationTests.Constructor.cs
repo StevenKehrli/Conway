@@ -35,6 +35,6 @@ public partial class GenerationTests
             new Generation(
                 width: 5,
                 height: 5,
-                liveCells: [new Cell(X: cellX, Y: cellY)]));
+                liveCells: [new Cell { X = cellX, Y = cellY }]));
     }
 }

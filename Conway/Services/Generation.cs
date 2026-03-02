@@ -73,7 +73,7 @@ internal class Generation
     /// <param name="x">The x position (left to right) of the cell.</param>
     /// <param name="y">The y position (top to bottom) of the cell.</param>
     /// <returns>true if the cell is alive; otherwise, false.</returns>
-    public bool IsAlive(int x, int y) => _liveCells.Contains(new Cell(X: x, Y: y));
+    public bool IsAlive(int x, int y) => _liveCells.Contains(new Cell { X = x, Y = y });
 
     /// <summary>
     /// Advances the board by the specified number of steps and returns the resulting <see cref="Generation"/>.
@@ -155,14 +155,14 @@ internal class Generation
         var yU = y > 0 ? y - 1 : Height - 1;
         var yD = y < Height - 1 ? y + 1 : 0;
 
-        yield return new Cell(X: xL, Y: yU); // northwest
-        yield return new Cell(X: x,  Y: yU); // north
-        yield return new Cell(X: xR, Y: yU); // northeast
-        yield return new Cell(X: xR, Y: y);  // east
-        yield return new Cell(X: xR, Y: yD); // southeast
-        yield return new Cell(X: x,  Y: yD); // south
-        yield return new Cell(X: xL, Y: yD); // southwest
-        yield return new Cell(X: xL, Y: y);  // west
+        yield return new Cell { X = xL, Y = yU }; // northwest
+        yield return new Cell { X = x, Y = yU }; // north
+        yield return new Cell { X = xR, Y = yU }; // northeast
+        yield return new Cell { X = xR, Y = y };  // east
+        yield return new Cell { X = xR, Y = yD }; // southeast
+        yield return new Cell { X = x, Y = yD }; // south
+        yield return new Cell { X = xL, Y = yD }; // southwest
+        yield return new Cell { X = xL, Y = y };  // west
     }
 
     /// <summary>

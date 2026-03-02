@@ -26,12 +26,12 @@ public partial class GenerationTests
         // . . . . . . . . . .
         Cell[] seedCells =
         [
-            new Cell(X: 4, Y: 3),
-            new Cell(X: 5, Y: 3),
-            new Cell(X: 3, Y: 4),
-            new Cell(X: 6, Y: 4),
-            new Cell(X: 4, Y: 5),
-            new Cell(X: 5, Y: 5),
+            new Cell { X = 4, Y = 3 },
+            new Cell { X = 5, Y = 3 },
+            new Cell { X = 3, Y = 4 },
+            new Cell { X = 6, Y = 4 },
+            new Cell { X = 4, Y = 5 },
+            new Cell { X = 5, Y = 5 },
         ];
 
         // pattern is 4 wide and 3 tall
@@ -43,7 +43,7 @@ public partial class GenerationTests
             height: 9,
             liveCells: seedCells);
 
-        var result = GetLiveCells(generation);
+        var result = GenerationHelper.GetLiveCells(generation);
 
         Snapshot.Match(result);
     }
@@ -69,12 +69,12 @@ public partial class GenerationTests
         // . . . . . . . . . .
         Cell[] seedCells =
         [
-            new Cell(X: 4, Y: 3),
-            new Cell(X: 5, Y: 3),
-            new Cell(X: 3, Y: 4),
-            new Cell(X: 6, Y: 4),
-            new Cell(X: 4, Y: 5),
-            new Cell(X: 5, Y: 5),
+            new Cell { X = 4, Y = 3 },
+            new Cell { X = 5, Y = 3 },
+            new Cell { X = 3, Y = 4 },
+            new Cell { X = 6, Y = 4 },
+            new Cell { X = 4, Y = 5 },
+            new Cell { X = 5, Y = 5 },
         ];
 
         // pattern is 4 wide and 3 tall
@@ -88,7 +88,7 @@ public partial class GenerationTests
 
         var next = generation.Step();
 
-        var result = GetLiveCells(next);
+        var result = GenerationHelper.GetLiveCells(next);
 
         Snapshot.Match(result);
     }
@@ -112,10 +112,10 @@ public partial class GenerationTests
         // . . . . . . . .
         Cell[] seedCells =
         [
-            new Cell(X: 3, Y: 3),
-            new Cell(X: 4, Y: 3),
-            new Cell(X: 3, Y: 4),
-            new Cell(X: 4, Y: 4),
+            new Cell { X = 3, Y = 3 },
+            new Cell { X = 4, Y = 3 },
+            new Cell { X = 3, Y = 4 },
+            new Cell { X = 4, Y = 4 },
         ];
 
         // pattern is 2 wide and 2 tall
@@ -127,7 +127,7 @@ public partial class GenerationTests
             height: 8,
             liveCells: seedCells);
 
-        var result = GetLiveCells(generation);
+        var result = GenerationHelper.GetLiveCells(generation);
 
         Snapshot.Match(result);
     }
@@ -151,10 +151,10 @@ public partial class GenerationTests
         // . . . . . . . .
         Cell[] seedCells =
         [
-            new Cell(X: 3, Y: 3),
-            new Cell(X: 4, Y: 3),
-            new Cell(X: 3, Y: 4),
-            new Cell(X: 4, Y: 4),
+            new Cell { X = 3, Y = 3 },
+            new Cell { X = 4, Y = 3 },
+            new Cell { X = 3, Y = 4 },
+            new Cell { X = 4, Y = 4 },
         ];
 
         // pattern is 2 wide and 2 tall
@@ -168,7 +168,7 @@ public partial class GenerationTests
 
         var next = generation.Step();
 
-        var result = GetLiveCells(next);
+        var result = GenerationHelper.GetLiveCells(next);
 
         Snapshot.Match(result);
     }
@@ -193,11 +193,11 @@ public partial class GenerationTests
         // . . . . . . . . .
         Cell[] seedCells =
         [
-            new Cell(X: 3, Y: 3),
-            new Cell(X: 4, Y: 3),
-            new Cell(X: 3, Y: 4),
-            new Cell(X: 5, Y: 4),
-            new Cell(X: 4, Y: 5),
+            new Cell { X = 3, Y = 3 },
+            new Cell { X = 4, Y = 3 },
+            new Cell { X = 3, Y = 4 },
+            new Cell { X = 5, Y = 4 },
+            new Cell { X = 4, Y = 5 },
         ];
 
         // pattern is 3 wide and 3 tall
@@ -209,7 +209,7 @@ public partial class GenerationTests
             height: 9,
             liveCells: seedCells);
 
-        var result = GetLiveCells(generation);
+        var result = GenerationHelper.GetLiveCells(generation);
 
         Snapshot.Match(result);
     }
@@ -234,11 +234,11 @@ public partial class GenerationTests
         // . . . . . . . . .
         Cell[] seedCells =
         [
-            new Cell(X: 3, Y: 3),
-            new Cell(X: 4, Y: 3),
-            new Cell(X: 3, Y: 4),
-            new Cell(X: 5, Y: 4),
-            new Cell(X: 4, Y: 5),
+            new Cell { X = 3, Y = 3 },
+            new Cell { X = 4, Y = 3 },
+            new Cell { X = 3, Y = 4 },
+            new Cell { X = 5, Y = 4 },
+            new Cell { X = 4, Y = 5 },
         ];
 
         // pattern is 3 wide and 3 tall
@@ -252,7 +252,7 @@ public partial class GenerationTests
 
         var next = generation.Step();
 
-        var result = GetLiveCells(next);
+        var result = GenerationHelper.GetLiveCells(next);
 
         Snapshot.Match(result);
     }
@@ -278,13 +278,13 @@ public partial class GenerationTests
         // . . . . . . . . . .
         Cell[] seedCells =
         [
-            new Cell(X: 4, Y: 3),
-            new Cell(X: 5, Y: 3),
-            new Cell(X: 3, Y: 4),
-            new Cell(X: 6, Y: 4),
-            new Cell(X: 4, Y: 5),
-            new Cell(X: 6, Y: 5),
-            new Cell(X: 5, Y: 6),
+            new Cell { X = 4, Y = 3 },
+            new Cell { X = 5, Y = 3 },
+            new Cell { X = 3, Y = 4 },
+            new Cell { X = 6, Y = 4 },
+            new Cell { X = 4, Y = 5 },
+            new Cell { X = 6, Y = 5 },
+            new Cell { X = 5, Y = 6 },
         ];
 
         // pattern is 4 wide and 4 tall
@@ -296,7 +296,7 @@ public partial class GenerationTests
             height: 10,
             liveCells: seedCells);
 
-        var result = GetLiveCells(generation);
+        var result = GenerationHelper.GetLiveCells(generation);
 
         Snapshot.Match(result);
     }
@@ -322,13 +322,13 @@ public partial class GenerationTests
         // . . . . . . . . . .
         Cell[] seedCells =
         [
-            new Cell(X: 4, Y: 3),
-            new Cell(X: 5, Y: 3),
-            new Cell(X: 3, Y: 4),
-            new Cell(X: 6, Y: 4),
-            new Cell(X: 4, Y: 5),
-            new Cell(X: 6, Y: 5),
-            new Cell(X: 5, Y: 6),
+            new Cell { X = 4, Y = 3 },
+            new Cell { X = 5, Y = 3 },
+            new Cell { X = 3, Y = 4 },
+            new Cell { X = 6, Y = 4 },
+            new Cell { X = 4, Y = 5 },
+            new Cell { X = 6, Y = 5 },
+            new Cell { X = 5, Y = 6 },
         ];
 
         // pattern is 4 wide and 4 tall
@@ -342,7 +342,7 @@ public partial class GenerationTests
 
         var next = generation.Step();
 
-        var result = GetLiveCells(next);
+        var result = GenerationHelper.GetLiveCells(next);
 
         Snapshot.Match(result);
     }
@@ -367,10 +367,10 @@ public partial class GenerationTests
         // . . . . . . . . .
         Cell[] seedCells =
         [
-            new Cell(X: 4, Y: 3),
-            new Cell(X: 3, Y: 4),
-            new Cell(X: 5, Y: 4),
-            new Cell(X: 4, Y: 5),
+            new Cell { X = 4, Y = 3 },
+            new Cell { X = 3, Y = 4 },
+            new Cell { X = 5, Y = 4 },
+            new Cell { X = 4, Y = 5 },
         ];
 
         // pattern is 3 wide and 3 tall
@@ -382,7 +382,7 @@ public partial class GenerationTests
             height: 9,
             liveCells: seedCells);
 
-        var result = GetLiveCells(generation);
+        var result = GenerationHelper.GetLiveCells(generation);
 
         Snapshot.Match(result);
     }
@@ -407,10 +407,10 @@ public partial class GenerationTests
         // . . . . . . . . .
         Cell[] seedCells =
         [
-            new Cell(X: 4, Y: 3),
-            new Cell(X: 3, Y: 4),
-            new Cell(X: 5, Y: 4),
-            new Cell(X: 4, Y: 5),
+            new Cell { X = 4, Y = 3 },
+            new Cell { X = 3, Y = 4 },
+            new Cell { X = 5, Y = 4 },
+            new Cell { X = 4, Y = 5 },
         ];
 
         // pattern is 3 wide and 3 tall
@@ -424,7 +424,7 @@ public partial class GenerationTests
 
         var next = generation.Step();
 
-        var result = GetLiveCells(next);
+        var result = GenerationHelper.GetLiveCells(next);
 
         Snapshot.Match(result);
     }
