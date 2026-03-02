@@ -6,6 +6,7 @@ using Conway.Repositories;
 var builder = WebApplication.CreateBuilder(args);
 
 // register exception handlers — order matters: specific handlers first, catch-all last
+builder.Services.AddExceptionHandler<ArgumentOutOfRangeExceptionHandler>();
 builder.Services.AddExceptionHandler<FormatExceptionHandler>();
 builder.Services.AddExceptionHandler<UnhandledExceptionHandler>();
 
