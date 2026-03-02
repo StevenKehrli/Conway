@@ -1,3 +1,5 @@
+using Conway.Models;
+
 namespace Conway.Features.v1.Boards;
 
 /// <summary>

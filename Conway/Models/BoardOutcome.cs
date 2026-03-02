@@ -1,4 +1,4 @@
-namespace Conway.Features.v1.Boards;
+namespace Conway.Models;
 
 /// <summary>
 /// The outcome of running a board simulation.
