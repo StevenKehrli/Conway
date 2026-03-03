@@ -5,6 +5,22 @@ namespace Conway.UnitTests.Services;
 public class SimulatorTests
 {
     [Fact]
+    public void Simulator_Run_CancelledToken_ThrowsOperationCanceledException()
+    {
+        var generation = BoolArrayGeneration.Create(
+            width: 3,
+            height: 3,
+            liveCells: [new Cell { X = 1, Y = 1 }]);
+
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+
+        Assert.Throws<OperationCanceledException>(() =>
+            Simulator.Run(generation: generation, maxSteps: 100, cancellationToken: cts.Token));
+    }
+
+
+    [Fact]
     public void Simulator_Run_Blinker_MaxStepsExceedPeriod_ReturnsOscillator()
     {
         // https://conwaylife.com/patterns/blinker.rle

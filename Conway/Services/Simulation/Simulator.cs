@@ -17,7 +17,8 @@ internal static class Simulator
     /// </returns>
     public static SimulationResult Run(
         IGeneration generation,
-        int maxSteps)
+        int maxSteps,
+        CancellationToken cancellationToken = default)
     {
         // check if the initial generation is already extinct
         if (generation.IsExtinct)
@@ -35,6 +36,7 @@ internal static class Simulator
 
         for (var stepCount = 1; stepCount <= maxSteps; stepCount++)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             generation = generation.Step();
 
             // extinct: no live cells remain

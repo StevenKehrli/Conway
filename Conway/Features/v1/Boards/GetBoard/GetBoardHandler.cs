@@ -63,7 +63,8 @@ public static partial class GetBoard
 
         var result = Simulator.Run(
             generation: generation,
-            maxSteps: maxSteps);
+            maxSteps: maxSteps,
+            cancellationToken: cancellationToken);
 
         var outcome = result.ToBoardOutcome();
 
