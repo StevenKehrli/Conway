@@ -6,19 +6,7 @@ namespace Conway.UnitTests.Features.v1.Boards;
 public partial class GetBoardTests
 {
     [Fact]
-    public async Task GetBoard_HandleAsync_ReturnsNotFound()
-    {
-        var result = await GetBoard.HandleAsync(
-            id: int.MaxValue,
-            steps: null,
-            repository: fixture.BoardRepository,
-            cancellationToken: CancellationToken.None);
-
-        Assert.IsType<NotFound>(result);
-    }
-
-    [Fact]
-    public async Task GetBoard_HandleAsync_ThrowsArgumentOutOfRangeException_NegativeSteps()
+    public async Task GetBoard_HandleAsync_NegativeSteps_ThrowsArgumentOutOfRangeException()
     {
         var entity = await fixture.SaveBoardAsync(
             width: 3,
@@ -30,5 +18,17 @@ public partial class GetBoardTests
                 steps: -1,
                 repository: fixture.BoardRepository,
                 cancellationToken: CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task GetBoard_HandleAsync_ReturnsNotFound()
+    {
+        var result = await GetBoard.HandleAsync(
+            id: int.MaxValue,
+            steps: null,
+            repository: fixture.BoardRepository,
+            cancellationToken: CancellationToken.None);
+
+        Assert.IsType<NotFound>(result);
     }
 }

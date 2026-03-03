@@ -5,7 +5,7 @@ namespace Conway.UnitTests.Services;
 public partial class RleCodecTests
 {
     [Fact]
-    public void RleCodec_Decode_Exception_LineExceedsWidth()
+    public void RleCodec_Decode_LineExceedsWidth_ThrowsFormatException()
     {
         var ex = Assert.Throws<FormatException>(() => RleCodec.Decode(width: 2, height: 1, pattern: "3o!"));
 
@@ -13,7 +13,7 @@ public partial class RleCodecTests
     }
 
     [Fact]
-    public void RleCodec_Decode_Exception_MissingEndOfPattern()
+    public void RleCodec_Decode_MissingEndOfPattern_ThrowsFormatException()
     {
         var ex = Assert.Throws<FormatException>(() => RleCodec.Decode(width: 3, height: 2, pattern: "3o$3o$"));
 
@@ -21,7 +21,7 @@ public partial class RleCodecTests
     }
 
     [Fact]
-    public void RleCodec_Decode_Exception_TooFewLines()
+    public void RleCodec_Decode_TooFewLines_ThrowsFormatException()
     {
         var ex = Assert.Throws<FormatException>(() => RleCodec.Decode(width: 3, height: 2, pattern: "3o!"));
 
@@ -29,7 +29,7 @@ public partial class RleCodecTests
     }
 
     [Fact]
-    public void RleCodec_Decode_Exception_TooManyLines()
+    public void RleCodec_Decode_TooManyLines_ThrowsFormatException()
     {
         var ex = Assert.Throws<FormatException>(() => RleCodec.Decode(width: 3, height: 1, pattern: "3o$3o!"));
 
@@ -37,7 +37,7 @@ public partial class RleCodecTests
     }
 
     [Fact]
-    public void RleCodec_Decode_Exception_UnexpectedTag()
+    public void RleCodec_Decode_UnexpectedTag_ThrowsFormatException()
     {
         var ex = Assert.Throws<FormatException>(() => RleCodec.Decode(width: 3, height: 2, pattern: "3o|3o!"));
 

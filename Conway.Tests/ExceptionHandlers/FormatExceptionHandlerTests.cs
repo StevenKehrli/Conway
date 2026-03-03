@@ -9,6 +9,22 @@ namespace Conway.UnitTests.ExceptionHandlers;
 public class FormatExceptionHandlerTests
 {
     [Fact]
+    public async Task FormatExceptionHandler_TryHandleAsync_OtherException_ReturnsFalse()
+    {
+        var httpContext = new DefaultHttpContext();
+        httpContext.Response.Body = new MemoryStream();
+
+        var handler = new FormatExceptionHandler();
+
+        var handled = await handler.TryHandleAsync(
+            httpContext: httpContext,
+            exception: new InvalidOperationException("Something went wrong."),
+            cancellationToken: CancellationToken.None);
+
+        Assert.False(handled);
+    }
+
+    [Fact]
     public async Task FormatExceptionHandler_TryHandleAsync_ReturnsBadRequest()
     {
         var httpContext = new DefaultHttpContext();
@@ -35,22 +51,6 @@ public class FormatExceptionHandlerTests
         Assert.Equal(400, problemDetails.Status);
         Assert.Equal(exception.Message, problemDetails.Detail);
         Assert.Equal("/v1/boards", problemDetails.Instance);
-    }
-
-    [Fact]
-    public async Task FormatExceptionHandler_TryHandleAsync_ReturnsFalse_OtherException()
-    {
-        var httpContext = new DefaultHttpContext();
-        httpContext.Response.Body = new MemoryStream();
-
-        var handler = new FormatExceptionHandler();
-
-        var handled = await handler.TryHandleAsync(
-            httpContext: httpContext,
-            exception: new InvalidOperationException("Something went wrong."),
-            cancellationToken: CancellationToken.None);
-
-        Assert.False(handled);
     }
 
     private static ProblemDetails? DeserializeResponseBody(Stream stream)

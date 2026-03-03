@@ -21,6 +21,21 @@ public static partial class CreateBoard
         [FromBody] CreateBoardRequest request,
         CancellationToken cancellationToken)
     {
+        // validate dimensions
+        if (request.Width < BoardConstants.MinDimension || request.Width > BoardConstants.MaxDimension)
+        {
+            throw new ArgumentOutOfRangeException(
+                paramName: nameof(request.Width),
+                message: $"'Width' must be between {BoardConstants.MinDimension} and {BoardConstants.MaxDimension}.");
+        }
+
+        if (request.Height < BoardConstants.MinDimension || request.Height > BoardConstants.MaxDimension)
+        {
+            throw new ArgumentOutOfRangeException(
+                paramName: nameof(request.Height),
+                message: $"'Height' must be between {BoardConstants.MinDimension} and {BoardConstants.MaxDimension}.");
+        }
+
         // validate the pattern by decoding it — throws FormatException if invalid
         RleCodec.Decode(
             width: request.Width,

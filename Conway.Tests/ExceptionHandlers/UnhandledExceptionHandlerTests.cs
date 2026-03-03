@@ -10,6 +10,22 @@ namespace Conway.UnitTests.ExceptionHandlers;
 public class UnhandledExceptionHandlerTests
 {
     [Fact]
+    public async Task UnhandledExceptionHandler_TryHandleAsync_AlwaysReturnsTrue()
+    {
+        var httpContext = new DefaultHttpContext();
+        httpContext.Response.Body = new MemoryStream();
+
+        var handler = new UnhandledExceptionHandler(NullLogger<UnhandledExceptionHandler>.Instance);
+
+        var handled = await handler.TryHandleAsync(
+            httpContext: httpContext,
+            exception: new FormatException("Invalid RLE pattern."),
+            cancellationToken: CancellationToken.None);
+
+        Assert.True(handled);
+    }
+
+    [Fact]
     public async Task UnhandledExceptionHandler_TryHandleAsync_ReturnsInternalServerError()
     {
         var httpContext = new DefaultHttpContext();
@@ -34,22 +50,6 @@ public class UnhandledExceptionHandlerTests
         Assert.Equal(500, problemDetails.Status);
         Assert.Equal("An unhandled exception has occurred while executing the request.", problemDetails.Detail);
         Assert.Equal("/v1/boards", problemDetails.Instance);
-    }
-
-    [Fact]
-    public async Task UnhandledExceptionHandler_TryHandleAsync_AlwaysReturnsTrue()
-    {
-        var httpContext = new DefaultHttpContext();
-        httpContext.Response.Body = new MemoryStream();
-
-        var handler = new UnhandledExceptionHandler(NullLogger<UnhandledExceptionHandler>.Instance);
-
-        var handled = await handler.TryHandleAsync(
-            httpContext: httpContext,
-            exception: new FormatException("Invalid RLE pattern."),
-            cancellationToken: CancellationToken.None);
-
-        Assert.True(handled);
     }
 
     private static ProblemDetails? DeserializeResponseBody(Stream stream)

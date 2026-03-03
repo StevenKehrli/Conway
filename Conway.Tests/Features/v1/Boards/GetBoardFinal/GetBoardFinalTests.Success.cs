@@ -8,41 +8,6 @@ namespace Conway.UnitTests.Features.v1.Boards;
 public partial class GetBoardFinalTests
 {
     [Fact]
-    public async Task GetBoardFinal_HandleAsync_Block_ReturnsStillLife()
-    {
-        // https://conwaylife.com/patterns/block.rle
-        // #N Block
-        // #C An extremely common 4-cell still life.
-        // x = 2, y = 2, rule = B3/S23
-        // 2o$2o!
-        Cell[] seedCells =
-        [
-            new Cell { X = 3, Y = 3 },
-            new Cell { X = 4, Y = 3 },
-            new Cell { X = 3, Y = 4 },
-            new Cell { X = 4, Y = 4 },
-        ];
-
-        // pattern is 2 wide and 2 tall
-        // pad 3 cells on all sides to avoid wrap-around
-        // width = 3 + 2 + 3 = 8, height = 3 + 2 + 3 = 8
-        var entity = await fixture.SaveBoardAsync(
-            width: 8,
-            height: 8,
-            liveCells: seedCells);
-
-        var result = await GetBoardFinal.HandleAsync(
-            id: entity.Id,
-            repository: fixture.BoardRepository,
-            cancellationToken: CancellationToken.None);
-
-        var ok = Assert.IsType<Ok<BoardResponse>>(result);
-        Assert.NotNull(ok.Value);
-        Assert.Equal(BoardOutcome.StillLife, ok.Value.Outcome);
-        Assert.Equal(1, ok.Value.StepCount);
-    }
-
-    [Fact]
     public async Task GetBoardFinal_HandleAsync_Blinker_ReturnsOscillator()
     {
         // https://conwaylife.com/patterns/blinker.rle
@@ -76,6 +41,41 @@ public partial class GetBoardFinalTests
         Assert.NotNull(ok.Value);
         Assert.Equal(BoardOutcome.Oscillator, ok.Value.Outcome);
         Assert.Equal(2, ok.Value.StepCount);
+    }
+
+    [Fact]
+    public async Task GetBoardFinal_HandleAsync_Block_ReturnsStillLife()
+    {
+        // https://conwaylife.com/patterns/block.rle
+        // #N Block
+        // #C An extremely common 4-cell still life.
+        // x = 2, y = 2, rule = B3/S23
+        // 2o$2o!
+        Cell[] seedCells =
+        [
+            new Cell { X = 3, Y = 3 },
+            new Cell { X = 4, Y = 3 },
+            new Cell { X = 3, Y = 4 },
+            new Cell { X = 4, Y = 4 },
+        ];
+
+        // pattern is 2 wide and 2 tall
+        // pad 3 cells on all sides to avoid wrap-around
+        // width = 3 + 2 + 3 = 8, height = 3 + 2 + 3 = 8
+        var entity = await fixture.SaveBoardAsync(
+            width: 8,
+            height: 8,
+            liveCells: seedCells);
+
+        var result = await GetBoardFinal.HandleAsync(
+            id: entity.Id,
+            repository: fixture.BoardRepository,
+            cancellationToken: CancellationToken.None);
+
+        var ok = Assert.IsType<Ok<BoardResponse>>(result);
+        Assert.NotNull(ok.Value);
+        Assert.Equal(BoardOutcome.StillLife, ok.Value.Outcome);
+        Assert.Equal(1, ok.Value.StepCount);
     }
 
     [Fact]

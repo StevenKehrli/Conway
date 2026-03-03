@@ -5,19 +5,6 @@ namespace Conway.UnitTests.Services;
 public partial class RleCodecTests
 {
     [Fact]
-    public void RleCodec_Encode_NullPattern()
-    {
-        var generation = RleCodec.Decode(
-            width:   3,
-            height:  3,
-            pattern: null);
-
-        var result = RleCodec.Encode(generation);
-
-        Assert.Null(result);
-    }
-
-    [Fact]
     public void RleCodec_Encode_Beacon()
     {
         // https://conwaylife.com/patterns/beacon.rle
@@ -245,6 +232,19 @@ public partial class RleCodecTests
         var actual   = GenerationHelper.GetLiveCells(roundTrip);
 
         Assert.Equal(expected, actual);
+    }
+
+    [Fact]
+    public void RleCodec_Encode_NullPattern()
+    {
+        var generation = RleCodec.Decode(
+            width:   3,
+            height:  3,
+            pattern: null);
+
+        var result = RleCodec.Encode(generation);
+
+        Assert.Null(result);
     }
 
     [Fact]
