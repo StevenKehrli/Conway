@@ -1,5 +1,4 @@
 using Conway.Features.v1.Boards;
-using Conway.Models;
 using Conway.Services;
 using Microsoft.AspNetCore.Http.HttpResults;
 

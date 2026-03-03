@@ -41,7 +41,7 @@ public class UnitTestFixture : IAsyncLifetime
         int height,
         Cell[]? liveCells = null)
     {
-        var generation = new Generation(
+        var generation = BoolArrayGeneration.Create(
             width: width,
             height: height,
             liveCells: liveCells);

@@ -43,6 +43,7 @@ public static partial class GetBoard
                 Origin = entity.Origin,
                 Comments = entity.Comments,
                 StepCount = null,
+                Period = null,
                 Outcome = null,
             };
 
@@ -55,14 +56,16 @@ public static partial class GetBoard
         // cap the requested steps at the maximum
         var maxSteps = Math.Min(steps.Value, BoardConstants.MaxSteps);
 
-        var generation = RleCodec.Decode(
+        var generation = RleCodec.Decode<BoolArrayGeneration>(
             width: entity.Width,
             height: entity.Height,
             pattern: entity.Pattern);
 
-        var result = GenerationStepper.Run(
+        var result = Simulator.Run(
             generation: generation,
             maxSteps: maxSteps);
+
+        var outcome = result.ToBoardOutcome();
 
         var steppedResponse = new BoardResponse
         {
@@ -73,8 +76,9 @@ public static partial class GetBoard
             Name = entity.Name,
             Origin = entity.Origin,
             Comments = entity.Comments,
-            StepCount = result.StepCount,
-            Outcome = result.Outcome,
+            StepCount = result.FinalStepCount,
+            Period = result.Period,
+            Outcome = outcome,
         };
 
         return Results.Ok(steppedResponse);

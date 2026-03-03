@@ -28,16 +28,18 @@ public static partial class GetBoardFinal
             return Results.NotFound();
         }
 
-        var generation = RleCodec.Decode(
+        var generation = RleCodec.Decode<BoolArrayGeneration>(
             width: entity.Width,
             height: entity.Height,
             pattern: entity.Pattern);
 
-        var result = GenerationStepper.Run(
+        var result = Simulator.Run(
             generation: generation,
             maxSteps: BoardConstants.MaxSteps);
 
-        if (result.Outcome is null)
+        var outcome = result.ToBoardOutcome();
+
+        if (outcome is null)
         {
             return Results.Problem(
                 statusCode: StatusCodes.Status422UnprocessableEntity,
@@ -54,8 +56,9 @@ public static partial class GetBoardFinal
             Name = entity.Name,
             Origin = entity.Origin,
             Comments = entity.Comments,
-            StepCount = result.StepCount,
-            Outcome = result.Outcome,
+            StepCount = result.FinalStepCount,
+            Period = result.Period,
+            Outcome = outcome,
         };
 
         return Results.Ok(response);

@@ -37,7 +37,7 @@ public static partial class CreateBoard
         }
 
         // validate the pattern by decoding it — throws FormatException if invalid
-        RleCodec.Decode(
+        RleCodec.Decode<BoolArrayGeneration>(
             width: request.Width,
             height: request.Height,
             pattern: request.Pattern);
@@ -65,6 +65,7 @@ public static partial class CreateBoard
             Origin = responseEntity.Origin,
             Comments = responseEntity.Comments,
             StepCount = null,
+            Period = null,
             Outcome = null,
         };
 
