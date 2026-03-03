@@ -3,7 +3,7 @@ namespace Conway.Services;
 /// <summary>
 /// Represents the position of a cell on the board.
 /// </summary>
-internal record Cell
+public record Cell
 {
     /// <summary>
     /// The x position (left to right) of the cell on the board.
