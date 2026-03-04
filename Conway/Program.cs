@@ -19,10 +19,10 @@ builder.Services.AddExceptionHandler<OperationCanceledExceptionHandler>();
 builder.Services.AddExceptionHandler<UnhandledExceptionHandler>();
 
 // register request timeout policy for simulation endpoints
-builder.Services.AddConwayRequestTimeouts();
+builder.Services.AddConwayRequestTimeouts(builder.Configuration);
 
 // register concurrency rate limiting for simulation endpoints
-builder.Services.AddConwayRateLimiter();
+builder.Services.AddConwayRateLimiter(builder.Configuration);
 
 // register the SQLite board repository and create the Boards table if it does not exist
 builder.Services.AddSqliteBoardRepository(builder.Configuration);

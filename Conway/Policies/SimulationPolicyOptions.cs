@@ -10,18 +10,18 @@ public class SimulationPolicyOptions
     public const string SectionName = "Policies:Simulation";
 
     /// <summary>
-    /// Request timeout in seconds. Clamped to [1, 300]. Defaults to 30.
+    /// Request timeout in seconds. Clamped to [5, 120]. Defaults to 30.
     /// </summary>
     public int TimeoutSeconds { get; set; } = 30;
 
     /// <summary>
-    /// Maximum number of concurrent simulation requests. Clamped to [1, 256].
+    /// Maximum number of concurrent simulation requests. Clamped to [1, 128].
     /// Set to 0 (or omit) to use <see cref="Environment.ProcessorCount"/>.
     /// </summary>
     public int PermitLimit { get; set; } = 0;
 
     /// <summary>
-    /// Maximum number of queued simulation requests. Clamped to [0, 1024].
+    /// Maximum number of queued simulation requests. Clamped to [0, 256].
     /// Set to 0 (or omit) to use <see cref="Environment.ProcessorCount"/>.
     /// </summary>
     public int QueueLimit { get; set; } = 0;

@@ -27,11 +27,11 @@ public class RateLimiterTests(IntegrationTestFixture fixture) : IClassFixture<In
 
         // The rate limiter is middleware — it runs before the handler, so all requests
         // hit the concurrency checkpoint simultaneously before any simulation begins.
-        // ProcessorCount * 4 ensures more than half overflow the permit + queue capacity
-        // and get immediate 503s. The CTS cancels all in-flight requests as soon as the
-        // first 503 arrives so permitted simulations don't run to completion.
+        // 5 requests against a permit+queue capacity of 4 (2+2) guarantees at least one
+        // rejection. The CTS cancels all in-flight requests as soon as the first 503
+        // arrives so permitted simulations don't run to completion.
         using var cts = new CancellationTokenSource();
-        var requestCount = Environment.ProcessorCount * 4;
+        const int requestCount = 5;
         var tasks = Enumerable
             .Range(0, requestCount)
             .Select(async _ =>

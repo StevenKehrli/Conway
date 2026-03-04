@@ -41,6 +41,8 @@ public class IntegrationTestFixture : WebApplicationFactory<Program>, IAsyncLife
             config.AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["ConnectionStrings:Conway"] = _connectionString,
+                ["Policies:Simulation:PermitLimit"] = "2",
+                ["Policies:Simulation:QueueLimit"] = "2",
             });
         });
     }

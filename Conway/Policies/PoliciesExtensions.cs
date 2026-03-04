@@ -12,23 +12,36 @@ public static class PoliciesExtensions
 {
     /// <summary>
     /// Registers the concurrency rate limiter for simulation endpoints.
-    /// Allows up to <see cref="Environment.ProcessorCount"/> simultaneous simulations,
-    /// queuing up to <see cref="Environment.ProcessorCount"/> more before rejecting with 503.
+    /// Reads limits from the <c>Policies:Simulation</c> configuration section;
+    /// falls back to <see cref="Environment.ProcessorCount"/> when not specified.
     /// </summary>
     /// <param name="services">The <see cref="IServiceCollection"/> to add the rate limiter to.</param>
+    /// <param name="configuration">The application configuration.</param>
     /// <returns>The <see cref="IServiceCollection"/> for method chaining.</returns>
-    public static IServiceCollection AddConwayRateLimiter(this IServiceCollection services)
+    public static IServiceCollection AddConwayRateLimiter(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddRateLimiter(options =>
+        var options = configuration
+            .GetSection(SimulationPolicyOptions.SectionName)
+            .Get<SimulationPolicyOptions>() ?? new SimulationPolicyOptions();
+
+        var permitLimit = options.PermitLimit > 0
+            ? Math.Clamp(options.PermitLimit, 1, 128)
+            : Environment.ProcessorCount;
+
+        var queueLimit = options.QueueLimit > 0
+            ? Math.Clamp(options.QueueLimit, 1, 256)
+            : Environment.ProcessorCount;
+
+        services.AddRateLimiter(rateLimiterOptions =>
         {
-            options.AddConcurrencyLimiter(PolicyNames.Simulation, limiterOptions =>
+            rateLimiterOptions.AddConcurrencyLimiter(PolicyNames.Simulation, limiterOptions =>
             {
-                limiterOptions.PermitLimit = Environment.ProcessorCount;
+                limiterOptions.PermitLimit = permitLimit;
                 limiterOptions.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
-                limiterOptions.QueueLimit = Environment.ProcessorCount;
+                limiterOptions.QueueLimit = queueLimit;
             });
 
-            options.OnRejected = async (context, cancellationToken) =>
+            rateLimiterOptions.OnRejected = async (context, cancellationToken) =>
             {
                 await ExceptionResponseWriter.WriteResponseAsync(
                     httpContext: context.HttpContext,
@@ -55,14 +68,23 @@ public static class PoliciesExtensions
 
     /// <summary>
     /// Registers the request timeout policy for simulation endpoints.
+    /// Reads the timeout from the <c>Policies:Simulation</c> configuration section;
+    /// falls back to 30 seconds when not specified.
     /// </summary>
     /// <param name="services">The <see cref="IServiceCollection"/> to add the timeout policy to.</param>
+    /// <param name="configuration">The application configuration.</param>
     /// <returns>The <see cref="IServiceCollection"/> for method chaining.</returns>
-    public static IServiceCollection AddConwayRequestTimeouts(this IServiceCollection services)
+    public static IServiceCollection AddConwayRequestTimeouts(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddRequestTimeouts(options =>
+        var options = configuration
+            .GetSection(SimulationPolicyOptions.SectionName)
+            .Get<SimulationPolicyOptions>() ?? new SimulationPolicyOptions();
+
+        var timeoutSeconds = Math.Clamp(options.TimeoutSeconds, 5, 120);
+
+        services.AddRequestTimeouts(timeoutOptions =>
         {
-            options.AddPolicy(PolicyNames.Simulation, TimeSpan.FromSeconds(30));
+            timeoutOptions.AddPolicy(PolicyNames.Simulation, TimeSpan.FromSeconds(timeoutSeconds));
         });
 
         return services;
