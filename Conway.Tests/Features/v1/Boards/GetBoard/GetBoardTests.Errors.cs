@@ -1,4 +1,5 @@
 using Conway.Features.v1.Boards;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace Conway.UnitTests.Features.v1.Boards;
@@ -29,6 +30,7 @@ public partial class GetBoardTests
             repository: fixture.BoardRepository,
             cancellationToken: CancellationToken.None);
 
-        Assert.IsType<NotFound>(result);
+        var problem = Assert.IsType<ProblemHttpResult>(result);
+        Assert.Equal(StatusCodes.Status404NotFound, problem.StatusCode);
     }
 }

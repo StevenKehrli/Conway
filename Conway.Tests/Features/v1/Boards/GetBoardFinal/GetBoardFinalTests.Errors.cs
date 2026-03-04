@@ -15,7 +15,8 @@ public partial class GetBoardFinalTests
             repository: fixture.BoardRepository,
             cancellationToken: CancellationToken.None);
 
-        Assert.IsType<NotFound>(result);
+        var problem = Assert.IsType<ProblemHttpResult>(result);
+        Assert.Equal(StatusCodes.Status404NotFound, problem.StatusCode);
     }
 
     [Fact]

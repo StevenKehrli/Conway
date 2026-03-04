@@ -27,7 +27,7 @@ public static partial class GetBoard
 
         if (entity is null)
         {
-            return Results.NotFound();
+            return Results.Problem(statusCode: StatusCodes.Status404NotFound, detail: $"Board {id} was not found.");
         }
 
         // if no steps requested (or zero), return the board as stored

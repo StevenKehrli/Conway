@@ -6,7 +6,7 @@ namespace Conway.Services;
 /// <summary>
 /// Represents the state of the board at a single point in time.
 /// </summary>
-internal class BoolArrayGeneration : IGeneration
+internal sealed class BoolArrayGeneration : IGeneration
 {
     #region Fields
 

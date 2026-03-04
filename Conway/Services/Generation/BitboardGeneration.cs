@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.IO.Hashing;
 using System.Runtime.InteropServices;
 
@@ -272,14 +273,14 @@ internal sealed class BitboardGeneration : IGeneration
         //   Apply: evaluate Conway's rules for all 64 cells at once with one expression:
         //     ~s3 & ~s2 & s1 & (s0 | center).
 
-        // Scratch arrays for the 6 shifted neighbor bitmasks (diagonal and lateral directions).
-        // Allocated once outside the row loop and reused to avoid per-row allocation.
-        var northE  = new ulong[_ulongsPerRow];
-        var northW  = new ulong[_ulongsPerRow];
-        var centerE = new ulong[_ulongsPerRow];
-        var centerW = new ulong[_ulongsPerRow];
-        var southE  = new ulong[_ulongsPerRow];
-        var southW  = new ulong[_ulongsPerRow];
+        // Rent scratch arrays for the 6 shifted neighbor bitmasks from ArrayPool to avoid
+        // per-step heap allocation. Returned after the row loop completes.
+        var northE  = ArrayPool<ulong>.Shared.Rent(_ulongsPerRow);
+        var northW  = ArrayPool<ulong>.Shared.Rent(_ulongsPerRow);
+        var centerE = ArrayPool<ulong>.Shared.Rent(_ulongsPerRow);
+        var centerW = ArrayPool<ulong>.Shared.Rent(_ulongsPerRow);
+        var southE  = ArrayPool<ulong>.Shared.Rent(_ulongsPerRow);
+        var southW  = ArrayPool<ulong>.Shared.Rent(_ulongsPerRow);
 
         var isExtinct = true;
 
@@ -379,6 +380,13 @@ internal sealed class BitboardGeneration : IGeneration
                 }
             }
         }
+
+        ArrayPool<ulong>.Shared.Return(northE);
+        ArrayPool<ulong>.Shared.Return(northW);
+        ArrayPool<ulong>.Shared.Return(centerE);
+        ArrayPool<ulong>.Shared.Return(centerW);
+        ArrayPool<ulong>.Shared.Return(southE);
+        ArrayPool<ulong>.Shared.Return(southW);
 
         return new BitboardGeneration(
             width: Width,

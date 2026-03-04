@@ -25,7 +25,7 @@ public static partial class GetBoardFinal
 
         if (entity is null)
         {
-            return Results.NotFound();
+            return Results.Problem(statusCode: StatusCodes.Status404NotFound, detail: $"Board {id} was not found.");
         }
 
         var generation = RleCodec.Decode<BitboardGeneration>(
