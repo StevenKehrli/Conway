@@ -1,4 +1,5 @@
 using System.Net.Mime;
+using Conway.Policies;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Conway.Features.v1.Boards;
@@ -24,7 +25,8 @@ public static partial class GetBoard
             .Produces<ProblemDetails>(StatusCodes.Status504GatewayTimeout)
             .WithName(nameof(GetBoard))
             .WithDescription("Gets a board, optionally advanced by a number of steps")
-            .WithRequestTimeout(TimeSpan.FromSeconds(30))
+            .RequireRateLimiting(PolicyNames.Simulation)
+            .WithRequestTimeout(PolicyNames.Simulation)
             .WithTags(Tags.Boards);
     }
 }

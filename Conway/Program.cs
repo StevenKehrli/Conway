@@ -2,6 +2,7 @@ using Conway.ExceptionHandlers;
 using Conway.Features.v1.Boards;
 using Conway.HealthChecks;
 using Conway.Observability;
+using Conway.Policies;
 using Conway.Repositories;
 using Conway.Swagger;
 
@@ -17,8 +18,11 @@ builder.Services.AddExceptionHandler<FormatExceptionHandler>();
 builder.Services.AddExceptionHandler<OperationCanceledExceptionHandler>();
 builder.Services.AddExceptionHandler<UnhandledExceptionHandler>();
 
-// register request timeout services
-builder.Services.AddRequestTimeouts();
+// register request timeout policy for simulation endpoints
+builder.Services.AddConwayRequestTimeouts();
+
+// register concurrency rate limiting for simulation endpoints
+builder.Services.AddConwayRateLimiter();
 
 // register the SQLite board repository and create the Boards table if it does not exist
 builder.Services.AddSqliteBoardRepository(builder.Configuration);
@@ -42,8 +46,11 @@ app.UseExceptionHandler(new ExceptionHandlerOptions
     AllowStatusCode404Response = true,
 });
 
+// enable rate limiting middleware
+app.UseConwayRateLimiter();
+
 // enable request timeout middleware
-app.UseRequestTimeouts();
+app.UseConwayRequestTimeouts();
 
 // enable Swagger UI
 app.AddSwaggerToWebApplication();
