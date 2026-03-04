@@ -49,3 +49,6 @@ app.MapConwayHealthChecks();
 
 // starts the web server and blocks until the application shuts down
 app.Run();
+
+// make Program accessible to WebApplicationFactory in integration tests
+public partial class Program { }
