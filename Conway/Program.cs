@@ -14,7 +14,11 @@ builder.AddConwayObservability();
 // register exception handlers — order matters: specific handlers first, catch-all last
 builder.Services.AddExceptionHandler<ArgumentOutOfRangeExceptionHandler>();
 builder.Services.AddExceptionHandler<FormatExceptionHandler>();
+builder.Services.AddExceptionHandler<OperationCanceledExceptionHandler>();
 builder.Services.AddExceptionHandler<UnhandledExceptionHandler>();
+
+// register request timeout services
+builder.Services.AddRequestTimeouts();
 
 // register the SQLite board repository and create the Boards table if it does not exist
 builder.Services.AddSqliteBoardRepository(builder.Configuration);
@@ -37,6 +41,9 @@ app.UseExceptionHandler(new ExceptionHandlerOptions
     ExceptionHandler = _ => Task.CompletedTask,
     AllowStatusCode404Response = true,
 });
+
+// enable request timeout middleware
+app.UseRequestTimeouts();
 
 // enable Swagger UI
 app.AddSwaggerToWebApplication();

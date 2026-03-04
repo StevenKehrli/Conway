@@ -21,8 +21,10 @@ public static partial class GetBoardFinal
             .Produces<ProblemDetails>(StatusCodes.Status404NotFound)
             .Produces<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)
             .Produces<ProblemDetails>(StatusCodes.Status500InternalServerError)
+            .Produces<ProblemDetails>(StatusCodes.Status504GatewayTimeout)
             .WithName(nameof(GetBoardFinal))
             .WithDescription("Gets a board advanced to its final state")
+            .WithRequestTimeout(TimeSpan.FromSeconds(30))
             .WithTags(Tags.Boards);
     }
 }

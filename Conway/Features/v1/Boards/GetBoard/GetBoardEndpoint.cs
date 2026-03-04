@@ -21,8 +21,10 @@ public static partial class GetBoard
             .Produces<ProblemDetails>(StatusCodes.Status400BadRequest)
             .Produces<ProblemDetails>(StatusCodes.Status404NotFound)
             .Produces<ProblemDetails>(StatusCodes.Status500InternalServerError)
+            .Produces<ProblemDetails>(StatusCodes.Status504GatewayTimeout)
             .WithName(nameof(GetBoard))
             .WithDescription("Gets a board, optionally advanced by a number of steps")
+            .WithRequestTimeout(TimeSpan.FromSeconds(30))
             .WithTags(Tags.Boards);
     }
 }
