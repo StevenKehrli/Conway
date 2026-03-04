@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.IO.Hashing;
 
 namespace Conway.Services;
@@ -162,21 +163,30 @@ internal class BoolArrayGeneration : IGeneration
     /// <returns>A <see cref="GenerationFingerprint"/> representing the board state.</returns>
     private GenerationFingerprint ComputeFingerprint()
     {
-        // hash the cell grid row by row using two independent xxHash algorithms
-        var buffer = new byte[Width * Height];
-        for (var y = 0; y < Height; y++)
+        // rent a buffer, fill it, hash it, then return it to avoid per-generation allocation
+        var length = Width * Height;
+        var buffer = ArrayPool<byte>.Shared.Rent(length);
+        try
         {
-            for (var x = 0; x < Width; x++)
+            for (var y = 0; y < Height; y++)
             {
-                buffer[y * Width + x] = _cells[y, x] ? (byte)1 : (byte)0;
+                for (var x = 0; x < Width; x++)
+                {
+                    buffer[y * Width + x] = _cells[y, x] ? (byte)1 : (byte)0;
+                }
             }
-        }
 
-        return new GenerationFingerprint
+            var span = buffer.AsSpan(0, length);
+            return new GenerationFingerprint
+            {
+                XxHash3 = XxHash3.HashToUInt64(span),
+                XxHash64 = XxHash64.HashToUInt64(span),
+            };
+        }
+        finally
         {
-            XxHash3 = XxHash3.HashToUInt64(buffer),
-            XxHash64 = XxHash64.HashToUInt64(buffer),
-        };
+            ArrayPool<byte>.Shared.Return(buffer);
+        }
     }
 
     /// <summary>
