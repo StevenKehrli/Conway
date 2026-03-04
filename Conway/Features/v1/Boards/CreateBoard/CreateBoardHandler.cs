@@ -37,7 +37,7 @@ public static partial class CreateBoard
         }
 
         // validate the pattern by decoding it — throws FormatException if invalid
-        RleCodec.Decode<BoolArrayGeneration>(
+        RleCodec.Decode<BitboardGeneration>(
             width: request.Width,
             height: request.Height,
             pattern: request.Pattern);

@@ -28,7 +28,7 @@ public static partial class GetBoardFinal
             return Results.NotFound();
         }
 
-        var generation = RleCodec.Decode<BoolArrayGeneration>(
+        var generation = RleCodec.Decode<BitboardGeneration>(
             width: entity.Width,
             height: entity.Height,
             pattern: entity.Pattern);

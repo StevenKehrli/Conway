@@ -56,7 +56,7 @@ public static partial class GetBoard
         // cap the requested steps at the maximum
         var maxSteps = Math.Min(steps.Value, BoardConstants.MaxSteps);
 
-        var generation = RleCodec.Decode<BoolArrayGeneration>(
+        var generation = RleCodec.Decode<BitboardGeneration>(
             width: entity.Width,
             height: entity.Height,
             pattern: entity.Pattern);
