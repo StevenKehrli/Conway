@@ -1,4 +1,5 @@
 # root files not needed in build context
+.devcontainer
 .gitignore
 NuGet.config
 README.md
