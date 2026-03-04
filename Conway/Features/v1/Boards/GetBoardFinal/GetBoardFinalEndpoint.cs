@@ -1,4 +1,3 @@
-using System.Net.Mime;
 using Conway.Policies;
 using Microsoft.AspNetCore.Mvc;
 
@@ -22,6 +21,7 @@ public static partial class GetBoardFinal
             .Produces<ProblemDetails>(StatusCodes.Status404NotFound)
             .Produces<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)
             .Produces<ProblemDetails>(StatusCodes.Status500InternalServerError)
+            .Produces<ProblemDetails>(StatusCodes.Status503ServiceUnavailable)
             .Produces<ProblemDetails>(StatusCodes.Status504GatewayTimeout)
             .WithName(nameof(GetBoardFinal))
             .WithDescription("Gets a board advanced to its final state")

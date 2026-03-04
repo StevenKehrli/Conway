@@ -73,4 +73,16 @@ public partial class CreateBoardTests
         Assert.NotNull(board);
         Assert.Null(board.Pattern);
     }
+
+    [Fact]
+    public async Task CreateBoard_Post_ReturnsCreated_TrailingBlankRows()
+    {
+        // trailing blank rows are implicit — a pattern shorter than the board height is valid
+        var client = fixture.CreateClient();
+        var request = new CreateBoardRequest(Width: 3, Height: 3, Pattern: "3o!");
+
+        var response = await client.PostAsJsonAsync("/v1/boards", request);
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+    }
 }

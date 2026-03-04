@@ -51,17 +51,6 @@ public partial class CreateBoardTests
     }
 
     [Fact]
-    public async Task CreateBoard_Post_TooFewLines_ReturnsBadRequest()
-    {
-        var client = fixture.CreateClient();
-        var request = new CreateBoardRequest(Width: 3, Height: 3, Pattern: "3o!");
-
-        var response = await client.PostAsJsonAsync("/v1/boards", request);
-
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-    }
-
-    [Fact]
     public async Task CreateBoard_Post_TooManyLines_ReturnsBadRequest()
     {
         var client = fixture.CreateClient();

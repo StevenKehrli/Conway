@@ -1,9 +1,8 @@
 using System.Net;
 using System.Net.Mime;
-using System.Text.Json;
 using Conway.ExceptionHandlers;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
+using static Conway.UnitTests.Helpers.ProblemDetailsHelper;
 
 namespace Conway.UnitTests.ExceptionHandlers;
 
@@ -59,10 +58,4 @@ public class ExceptionResponseWriterTests
         Assert.Equal("/v1/boards", problemDetails.Instance);
     }
 
-    private static ProblemDetails? DeserializeResponseBody(Stream stream)
-    {
-        stream.Position = 0;
-        var json = new StreamReader(stream).ReadToEnd();
-        return JsonSerializer.Deserialize<ProblemDetails>(json);
-    }
 }

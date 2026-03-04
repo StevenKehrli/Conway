@@ -1,9 +1,8 @@
 using System.Net.Mime;
-using System.Text.Json;
 using Conway.ExceptionHandlers;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Timeouts;
-using Microsoft.AspNetCore.Mvc;
+using static Conway.UnitTests.Helpers.ProblemDetailsHelper;
 
 namespace Conway.UnitTests.ExceptionHandlers;
 
@@ -71,13 +70,6 @@ public class OperationCanceledExceptionHandlerTests
         Assert.Equal("Gateway Timeout", problemDetails.Title);
         Assert.Equal(504, problemDetails.Status);
         Assert.Equal("/v1/boards/1/final", problemDetails.Instance);
-    }
-
-    private static ProblemDetails? DeserializeResponseBody(Stream stream)
-    {
-        stream.Position = 0;
-        var json = new StreamReader(stream).ReadToEnd();
-        return JsonSerializer.Deserialize<ProblemDetails>(json);
     }
 
     private sealed class FakeTimeoutFeature(CancellationToken token) : IHttpRequestTimeoutFeature

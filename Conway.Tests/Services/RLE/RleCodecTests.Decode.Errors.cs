@@ -21,11 +21,15 @@ public partial class RleCodecTests
     }
 
     [Fact]
-    public void RleCodec_Decode_TooFewLines_ThrowsFormatException()
+    public void RleCodec_Decode_TrailingBlankRows_Succeeds()
     {
-        var ex = Assert.Throws<FormatException>(() => RleCodec.Decode<BoolArrayGeneration>(width: 3, height: 2, pattern: "3o!"));
+        // trailing blank rows are implicit — a pattern shorter than the board height is valid
+        var generation = RleCodec.Decode<BoolArrayGeneration>(width: 3, height: 2, pattern: "3o!");
 
-        Assert.Equal("Pattern height is 1 but expected 2.", ex.Message);
+        Assert.True(generation.IsAlive(0, 0));
+        Assert.True(generation.IsAlive(1, 0));
+        Assert.True(generation.IsAlive(2, 0));
+        Assert.False(generation.IsAlive(0, 1));
     }
 
     [Fact]
@@ -35,6 +39,7 @@ public partial class RleCodecTests
 
         Assert.Equal("Expected end of pattern tag '!' at position 3.", ex.Message);
     }
+
 
     [Fact]
     public void RleCodec_Decode_UnexpectedTag_ThrowsFormatException()

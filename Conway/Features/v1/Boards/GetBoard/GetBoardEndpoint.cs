@@ -1,4 +1,3 @@
-using System.Net.Mime;
 using Conway.Policies;
 using Microsoft.AspNetCore.Mvc;
 
@@ -22,6 +21,7 @@ public static partial class GetBoard
             .Produces<ProblemDetails>(StatusCodes.Status400BadRequest)
             .Produces<ProblemDetails>(StatusCodes.Status404NotFound)
             .Produces<ProblemDetails>(StatusCodes.Status500InternalServerError)
+            .Produces<ProblemDetails>(StatusCodes.Status503ServiceUnavailable)
             .Produces<ProblemDetails>(StatusCodes.Status504GatewayTimeout)
             .WithName(nameof(GetBoard))
             .WithDescription("Gets a board, optionally advanced by a number of steps")

@@ -119,9 +119,9 @@ internal static class RleCodec
             throw new FormatException("Unexpected end of pattern.");
         }
 
-        if (currentY != height)
+        if (currentY > height)
         {
-            throw new FormatException($"Pattern height is {currentY} but expected {height}.");
+            throw new FormatException($"Pattern height {currentY} exceeds the board height {height}.");
         }
 
         return T.Create(
@@ -188,16 +188,10 @@ internal static class RleCodec
                 startRunIndex = xIndex;
             }
 
-            // trailing dead cells at the end of a row do not need to be encoded
-            //
-            // encode the last run if:
-            //   the last cell is alive (alive cells must always be encoded)
-            // or:
-            //   this is not the last row and startRunIndex > 0 (the row had at
-            //   least one run transition, meaning it is not a line of all dead
-            //   cells, so the last run must be closed before the end-of-line marker)
+            // trailing dead cells at the end of a row do not need to be encoded;
+            // only encode the last run if the last cell is alive
             var lastAlive = generation.IsAlive(width - 1, yIndex);
-            if (lastAlive || (yIndex < height - 1 && startRunIndex > 0))
+            if (lastAlive)
             {
                 // flush deferred end-of-line markers before the last run
                 if (pendingLines > 0)
@@ -226,12 +220,6 @@ internal static class RleCodec
             // defer the end-of-line marker '$'; it will be flushed as a run before
             // the first cell content of the next non-blank row
             pendingLines++;
-        }
-
-        if (sb.Length > 0)
-        {
-            if (pendingLines > 1) sb.Append(pendingLines);
-            if (pendingLines > 0) sb.Append('$');
         }
 
         return sb.Length > 0 ? sb.Append('!').ToString() : null;

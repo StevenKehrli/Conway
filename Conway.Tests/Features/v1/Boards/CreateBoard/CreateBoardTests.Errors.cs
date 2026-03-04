@@ -65,21 +65,6 @@ public partial class CreateBoardTests
     }
 
     [Fact]
-    public async Task CreateBoard_HandleAsync_TooFewLines_ThrowsFormatException()
-    {
-        var request = new CreateBoardRequest(
-            Width: 3,
-            Height: 3,
-            Pattern: "3o!");
-
-        await Assert.ThrowsAsync<FormatException>(() =>
-            CreateBoard.HandleAsync(
-                repository: fixture.BoardRepository,
-                request: request,
-                cancellationToken: CancellationToken.None));
-    }
-
-    [Fact]
     public async Task CreateBoard_HandleAsync_TooManyLines_ThrowsFormatException()
     {
         var request = new CreateBoardRequest(

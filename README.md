@@ -11,6 +11,9 @@ maximum of 10,000 steps.
 - **Step boards** forward by N generations
 - **Find final states** with outcome classification (Extinct, StillLife, Oscillator)
 - **Toroidal topology** — edges wrap around
+- **Cycle detection** — dual xxHash fingerprints detect oscillators in O(1) per step
+- **Rate limiting** — concurrency limiter on simulation endpoints
+- **Request timeouts** — 30-second limit on all simulation requests
 - **OpenAPI / Swagger UI** at `/swagger`
 - **Prometheus metrics** at `/metrics`
 - **OpenTelemetry** tracing and logging (OTLP or console)
@@ -48,9 +51,44 @@ curl -s -X POST http://localhost:5064/v1/boards \
 # Advance the board two steps
 curl -s "http://localhost:5064/v1/boards/1?steps=2" | jq .
 
-# Find the final state (returns Oscillator)
+# Find the final state (returns Oscillator with period=2)
 curl -s http://localhost:5064/v1/boards/1/final | jq .
 ```
+
+## Docker
+
+### Build and run with Docker Compose
+
+```bash
+docker compose up --build
+```
+
+The API starts on `http://localhost:8080`. The SQLite database is persisted in the
+`conway-data` named volume at `/app/data/conway.db`.
+
+### Build the image manually
+
+```bash
+docker build -t conway .
+docker run -p 8080:8080 conway
+```
+
+The Dockerfile uses a multi-stage build: the SDK image compiles a self-contained
+binary, and the final image is based on `dotnet/runtime-deps:10.0-noble-chiseled`
+for a minimal attack surface. Cross-architecture builds (amd64 / arm64) are
+supported via `TARGETARCH`.
+
+## Dev Container
+
+A Dev Container configuration is provided in `.devcontainer/devcontainer.json`.
+Open the repository in VS Code and select **Reopen in Container** to start a
+pre-configured environment with:
+
+- .NET 10 SDK
+- C# DevKit extension
+- Docker-in-Docker (for running containers inside the container)
+- Port 5064 automatically forwarded and opened in the browser
+- `dotnet restore` run on container creation
 
 ## API Reference
 
@@ -62,8 +100,8 @@ Creates a board and persists it. Returns `201 Created` with a `Location` header.
 
 | Field      | Type    | Required | Description                        |
 |------------|---------|----------|------------------------------------|
-| `width`    | integer | yes      | Board width in cells               |
-| `height`   | integer | yes      | Board height in cells              |
+| `width`    | integer | yes      | Board width in cells (3–1024)      |
+| `height`   | integer | yes      | Board height in cells (3–1024)     |
 | `pattern`  | string  | no       | RLE-encoded initial pattern        |
 | `name`     | string  | no       | Pattern name                       |
 | `origin`   | string  | no       | Pattern origin / source            |
@@ -81,15 +119,17 @@ Creates a board and persists it. Returns `201 Created` with a `Location` header.
   "origin": null,
   "comments": null,
   "stepCount": null,
+  "period": null,
   "outcome": null
 }
 ```
 
 **Error responses**
 
-| Status | Condition                      |
-|--------|-------------------------------|
-| 400    | Malformed RLE pattern          |
+| Status | Condition                                        |
+|--------|--------------------------------------------------|
+| 400    | Width or height outside 3–1024                   |
+| 400    | Malformed RLE pattern                            |
 
 ---
 
@@ -100,9 +140,9 @@ before returning (the original board is not modified).
 
 **Query parameters**
 
-| Parameter | Type    | Description                                         |
-|-----------|---------|-----------------------------------------------------|
-| `steps`   | integer | Steps to advance (0 – 10,000). Omit to return as-is |
+| Parameter | Type    | Description                                                          |
+|-----------|---------|----------------------------------------------------------------------|
+| `steps`   | integer | Steps to advance (non-negative). Values above 10,000 are capped. Omit to return as-is |
 
 **Response** `200 OK`
 
@@ -116,20 +156,23 @@ before returning (the original board is not modified).
   "origin": null,
   "comments": null,
   "stepCount": 2,
+  "period": null,
   "outcome": null
 }
 ```
 
-When `steps` is omitted, `stepCount` and `outcome` are `null`.
-When the simulation converges before N steps, `outcome` is set and `stepCount`
-reflects the actual number of steps taken.
+When `steps` is omitted, `stepCount`, `period`, and `outcome` are `null`.
+When the simulation converges before N steps, `outcome` and `period` are set and
+`stepCount` reflects the actual number of steps taken.
 
 **Error responses**
 
-| Status | Condition                      |
-|--------|-------------------------------|
-| 400    | Negative `steps` value         |
-| 404    | Board not found                |
+| Status | Condition                                           |
+|--------|-----------------------------------------------------|
+| 400    | Negative `steps` value                              |
+| 404    | Board not found                                     |
+| 503    | Server too busy (rate limit exceeded)               |
+| 504    | Simulation did not complete within 30 seconds       |
 
 ---
 
@@ -149,6 +192,7 @@ Advances the board until a terminal state is reached or 10,000 steps are exhaust
   "origin": null,
   "comments": null,
   "stepCount": 1,
+  "period": 2,
   "outcome": "Oscillator"
 }
 ```
@@ -158,8 +202,11 @@ Advances the board until a terminal state is reached or 10,000 steps are exhaust
 | Value        | Meaning                                          |
 |--------------|--------------------------------------------------|
 | `Extinct`    | All cells died                                   |
-| `StillLife`  | Pattern is unchanged from previous generation    |
-| `Oscillator` | Pattern matches an earlier generation (cycle)    |
+| `StillLife`  | Pattern is unchanged from the previous generation (period = 1) |
+| `Oscillator` | Pattern matches an earlier generation (period ≥ 2) |
+
+`period` is set when `outcome` is `StillLife` (`1`) or `Oscillator` (`2` or more).
+It is `null` when `outcome` is `Extinct`.
 
 **Error responses**
 
@@ -167,6 +214,8 @@ Advances the board until a terminal state is reached or 10,000 steps are exhaust
 |--------|-----------------------------------------------------|
 | 404    | Board not found                                     |
 | 422    | Board did not converge within 10,000 steps          |
+| 503    | Server too busy (rate limit exceeded)               |
+| 504    | Simulation did not complete within 30 seconds       |
 
 ---
 
@@ -214,12 +263,12 @@ Trailing dead cells and empty rows are implicit — they do not need to be encod
 
 **Common patterns**
 
-| Pattern        | RLE         |
-|----------------|-------------|
-| Block          | `2o$2o!`    |
-| Blinker        | `3o!`       |
-| Glider         | `b2o$2o$bo!`|
-| Beehive        | `b2o$o2bo$b2o!` |
+| Pattern  | RLE             |
+|----------|-----------------|
+| Block    | `2o$2o!`        |
+| Blinker  | `3o!`           |
+| Glider   | `bob$2bo$3o!`   |
+| Beehive  | `b2o$o2bo$b2o!` |
 
 ## Configuration
 
@@ -253,6 +302,7 @@ the default ASP.NET Core log providers in place.
 |---------------------------------|------------------------------------------------------------|
 | `ASPNETCORE_ENVIRONMENT`        | `Development` or `Production`                             |
 | `OTEL_EXPORTER_OTLP_ENDPOINT`   | OTLP collector endpoint (e.g., `http://localhost:4317`)    |
+| `ConnectionStrings__Conway`     | SQLite connection string override (e.g., for Docker volumes) |
 
 ## Testing
 
@@ -262,15 +312,21 @@ dotnet test Conway.sln
 
 The test suite covers:
 
-- **RLE codec** — encode/decode round-trips and edge cases
-- **Game of Life rules** — cell survival, death, and birth
-- **Generation stepping** — convergence detection for all three terminal states
+- **RLE codec** — encode/decode round-trips, edge cases, and error handling (snapshot-tested)
+- **Game of Life rules** — cell survival, death, and birth across both `BitboardGeneration` and `BoolArrayGeneration`
+- **Simulation engine** — convergence detection for all three terminal states; non-convergence within step cap
 - **Repository** — SQLite CRUD and count operations using isolated in-memory databases
-- **Endpoint handlers** — 200/201/400/404/422 responses
-- **Exception handlers** — mapping of specific exceptions to problem detail responses
+- **Endpoint handlers (unit)** — 200/201/400/404/422 responses with mocked repository
+- **Endpoint handlers (integration)** — full HTTP round-trips via `WebApplicationFactory` with in-memory SQLite
+- **Exception handlers** — mapping of specific exceptions to RFC 7807 Problem Details responses
+- **Rate limiter** — concurrency limit enforcement and queue rejection under load
 
-Snapshot tests (`Snapshooter.Xunit`) capture expected RLE strings for deterministic
-multi-step simulations.
+### Integration test setup
+
+`IntegrationTestFixture` wraps `WebApplicationFactory<Program>` and substitutes a
+named shared-memory SQLite database. A keep-alive connection prevents the in-memory
+database from being destroyed between requests. Individual tests may override
+configuration entries via a callback passed to the fixture.
 
 ## Architecture
 
@@ -284,10 +340,13 @@ Conway/
 │   ├── GetBoard/               GET  /v1/boards/{id}
 │   └── GetBoardFinal/          GET  /v1/boards/{id}/final
 ├── HealthChecks/               SQLite health check + JSON writer
-├── Models/                     BoardOutcome enum
 ├── Observability/              Prometheus + OpenTelemetry setup
+├── Policies/                   Rate limiting + request timeout policies
 ├── Repositories/               IBoardRepository, BoardEntity, SQLite impl
-├── Services/                   Game of Life engine (Cell, Generation, RleCodec, …)
+├── Services/
+│   ├── Generation/             Cell, BitboardGeneration, BoolArrayGeneration, fingerprinting
+│   ├── RLE/                    RleCodec (encode/decode)
+│   └── Simulation/             Simulator, SimulationResult
 ├── Swagger/                    Swashbuckle configuration
 └── Program.cs
 ```
@@ -299,7 +358,7 @@ keeping the surface area small and the routing logic explicit.
 
 **Feature folders** — Each endpoint lives in its own directory alongside its handler
 and request/response types. This keeps related code co-located and avoids the
-controller-centric layout that tends to scatter concerns.
+controller-centric layout that scatters concerns.
 
 **Repository pattern** — `IBoardRepository` abstracts the database, making the
 handlers and health check database-agnostic and keeping all Linq2db/SQLite details
@@ -309,10 +368,26 @@ in one place.
 neighbor at column `width - 1`, and vice versa. This faithfully simulates the
 classical infinite grid for patterns that do not reach an edge.
 
-**Cycle detection** — `GenerationStepper` stores every previously seen RLE pattern.
-When a generation matches a stored pattern (or produces no live cells), it classifies
-the outcome and returns immediately. This gives O(1) per-step detection at the cost
-of O(steps) memory, which is acceptable for the 10,000-step cap.
+**Cycle detection** — `GenerationFingerprint` computes a dual xxHash (xxHash3 +
+xxHash64) over the packed cell state after each step. Fingerprints are stored in a
+dictionary keyed by fingerprint, with the step number as the value; a repeated
+fingerprint indicates the pattern has cycled and the period is computed directly
+from the two step numbers. Using two independent hashes makes accidental collisions
+effectively impossible while keeping detection at O(1) per step.
+
+**Bitboard representation** — `BitboardGeneration` packs live cells into 64-bit
+words, enabling word-level neighbor counting and state transitions. This is
+significantly more cache-friendly than a bool array for large boards.
+
+**Rate limiting** — The "Simulation" concurrency policy allows at most
+`Environment.ProcessorCount` simultaneous simulation requests and queues up to the
+same count, rejecting excess requests with `503 Service Unavailable`. This prevents
+unbounded resource usage from large or long-running simulations.
+
+**Request timeouts** — A 30-second timeout is applied to all simulation endpoints.
+When the timeout fires, `OperationCanceledException` propagates through the
+simulation and is caught by `OperationCanceledExceptionHandler`, which returns
+`504 Gateway Timeout`.
 
 **Exception handlers** — `ArgumentOutOfRangeException` and `FormatException` map to
 `400 Bad Request` via dedicated handlers registered before the catch-all
