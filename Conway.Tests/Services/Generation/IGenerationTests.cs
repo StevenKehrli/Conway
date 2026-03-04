@@ -2,6 +2,7 @@ using System.Runtime.CompilerServices;
 using Conway.Services;
 using Snapshooter;
 using Snapshooter.Xunit;
+using static Conway.UnitTests.Helpers.GenerationHelper;
 
 namespace Conway.UnitTests.Services.Generations;
 
@@ -18,27 +19,6 @@ public abstract partial class IGenerationTests
         int width,
         int height,
         IEnumerable<Cell>? liveCells = null);
-
-    /// <summary>
-    /// Returns all live cells in the generation, enumerated in row-major order (top to bottom, left to right).
-    /// </summary>
-    /// <param name="generation">The generation to query.</param>
-    /// <returns>A sequence of <see cref="Cell"/> records for each live cell.</returns>
-    protected static IEnumerable<Cell> GetLiveCells(IGeneration generation) =>
-
-        Enumerable
-            // enumerate each row from top to bottom
-            .Range(0, generation.Height)
-            .SelectMany(y =>
-            {
-                return Enumerable
-                    // enumerate each column from left to right
-                    .Range(0, generation.Width)
-                    // keep only live cells
-                    .Where(x => generation.IsAlive(x, y))
-                    // project to a Cell record
-                    .Select(x => new Cell { X = x, Y = y });
-            });
 
     /// <summary>
     /// Advances the generation by the specified number of steps.

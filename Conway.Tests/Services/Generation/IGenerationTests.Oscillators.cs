@@ -1,5 +1,6 @@
 using Conway.Services;
 using Snapshooter;
+using static Conway.UnitTests.Helpers.GenerationHelper;
 
 namespace Conway.UnitTests.Services.Generations;
 

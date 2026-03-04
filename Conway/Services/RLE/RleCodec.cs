@@ -208,7 +208,7 @@ internal static class RleCodec
                     sb.Append(runCount);
                 }
 
-                sb.Append(lastAlive ? 'o' : 'b');
+                sb.Append('o');
             }
 
             // last row: the outer loop will exit and append the end of pattern marker '!'

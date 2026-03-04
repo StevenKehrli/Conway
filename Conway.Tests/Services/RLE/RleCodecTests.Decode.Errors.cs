@@ -21,18 +21,6 @@ public partial class RleCodecTests
     }
 
     [Fact]
-    public void RleCodec_Decode_TrailingBlankRows_Succeeds()
-    {
-        // trailing blank rows are implicit — a pattern shorter than the board height is valid
-        var generation = RleCodec.Decode<BoolArrayGeneration>(width: 3, height: 2, pattern: "3o!");
-
-        Assert.True(generation.IsAlive(0, 0));
-        Assert.True(generation.IsAlive(1, 0));
-        Assert.True(generation.IsAlive(2, 0));
-        Assert.False(generation.IsAlive(0, 1));
-    }
-
-    [Fact]
     public void RleCodec_Decode_TooManyLines_ThrowsFormatException()
     {
         var ex = Assert.Throws<FormatException>(() => RleCodec.Decode<BoolArrayGeneration>(width: 3, height: 1, pattern: "3o$3o!"));

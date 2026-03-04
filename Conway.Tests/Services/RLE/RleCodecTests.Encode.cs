@@ -1,4 +1,5 @@
 using Conway.Services;
+using static Conway.UnitTests.Helpers.GenerationHelper;
 
 namespace Conway.UnitTests.Services;
 

@@ -1,5 +1,6 @@
 using Conway.Services;
 using Snapshooter.Xunit;
+using static Conway.UnitTests.Helpers.GenerationHelper;
 
 namespace Conway.UnitTests.Services;
 
@@ -240,5 +241,17 @@ public partial class RleCodecTests
         var result = GetLiveCells(generation);
 
         Snapshot.Match(result);
+    }
+
+    [Fact]
+    public void RleCodec_Decode_TrailingBlankRows_Succeeds()
+    {
+        // trailing blank rows are implicit — a pattern shorter than the board height is valid
+        var generation = RleCodec.Decode<BoolArrayGeneration>(width: 3, height: 2, pattern: "3o!");
+
+        Assert.True(generation.IsAlive(0, 0));
+        Assert.True(generation.IsAlive(1, 0));
+        Assert.True(generation.IsAlive(2, 0));
+        Assert.False(generation.IsAlive(0, 1));
     }
 }
