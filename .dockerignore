@@ -1,0 +1,26 @@
+# root files not needed in build context
+.gitignore
+NuGet.config
+README.md
+Conway.sln
+Dockerfile
+docker-compose.yml
+
+# test project
+Conway.Tests
+
+# build artifacts
+**/bin
+**/obj
+
+# dev config and local database
+**/appsettings.Development.json
+**/*.db
+**/*.db-shm
+**/*.db-wal
+
+# IDE and version control
+**/.git
+**/.gitignore
+**/.vscode
+**/*.user

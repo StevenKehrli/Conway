@@ -1,0 +1,12 @@
+services:
+  conway:
+    build: .
+    ports:
+      - "8080:8080"
+    volumes:
+      - conway-data:/app/data
+    environment:
+      - ConnectionStrings__Conway=Data Source=/app/data/conway.db
+
+volumes:
+  conway-data:
